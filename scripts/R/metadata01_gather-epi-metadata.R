@@ -2,11 +2,17 @@
 # Libraries
 # -----------------------------
 library(dplyr)
+library(yaml)
 library(lubridate)
 library(gsheet)
 library(tibble)
 library(stringr)
 library(purrr)
+
+
+cfg <- yaml::read_yaml("scripts/R/metadata_config.yml")
+
+source(cfg$scripts$metadata_functions)
 
 # -----------------------------
 # Create empty phylo_meta template
@@ -35,57 +41,20 @@ phylo_meta <- data.frame(
 # -----------------------------
 # Create directory (if doesn't already exist) for outputs
 # -----------------------------
-dir.create("processed_data/processed_metadata/gathered_metadata/intermediate", showWarnings = FALSE, recursive = TRUE)
-dir.create("processed_data/processed_metadata/gathered_metadata/final", showWarnings = FALSE, recursive = TRUE)
-
-# -----------------------------
-# Helper function: map, clean, align
-# -----------------------------
-map_and_clean <- function(df, col_map, template = phylo_meta) {
-  
-  # Keep only columns that exist in df
-  existing_cols <- names(col_map)[names(col_map) %in% names(df)]
-  col_map_filtered <- col_map[existing_cols]
-  
-  # Select and dplyr::rename
-  df_clean <- df %>%
-    select(all_of(names(col_map_filtered))) %>%
-    dplyr::rename_with(~ col_map_filtered[.x], .cols = everything())
-  
-  # Parse and format date as dd-MMM-yyyy
-  if ("Preferred_date" %in% names(df_clean)) {
-    df_clean <- df_clean %>%
-      mutate(
-        Preferred_date = parse_date_time(
-          Preferred_date,
-          orders = c("d-b-y", "d b Y", "d-b-Y", "mdy", "ymd", "Y"), 
-          locale = "C",
-          quiet = TRUE
-        ),
-        Preferred_date = format(Preferred_date, "%d-%b-%Y")
-      )
-  }
-  
-  # Add missing columns as NA
-  missing_cols <- setdiff(names(template), names(df_clean))
-  if (length(missing_cols) > 0) {
-    df_clean <- bind_cols(
-      df_clean,
-      as_tibble(setNames(replicate(length(missing_cols), NA, simplify = FALSE), missing_cols))
-    )
-  }
-  
-  # Reorder columns to match template
-  df_clean <- df_clean %>% select(all_of(names(template)))
-  
-  return(df_clean)
-}
+dir.create(cfg$outputs$gathered_metadata_dir, showWarnings = FALSE, recursive = TRUE)
+dir.create(cfg$outputs$final_dir, showWarnings = FALSE, recursive = TRUE)
 
 # -----------------------------
 # Load datasets
 # -----------------------------
+essel_file <- cfg$raw_epi$essel
+vgtk_file  <- cfg$raw_epi$vgtk
+genomics_link <- cfg$google_sheets$speedier
+zhang_link <- cfg$raw_epi$zhang
+workshop_link <- cfg$raw_epi$workshop
+raddl_link <- cfg$google_sheets$raddl
+
 # Speedier (Google Sheet)
-genomics_link <- "https://docs.google.com/spreadsheets/d/1o9Ykf__3YTs33tqczZahjwmcnOEve90uw-AkduzDWXU/edit?gid=469362849#gid=469362849"
 speedier <- gsheet2tbl(genomics_link) %>%
   dplyr::rename(Host = Source) %>%
   # Remove duplicated sample first
@@ -102,22 +71,22 @@ speedier <- gsheet2tbl(genomics_link) %>%
   mutate(Date_source = "date_collected") 
 
 # vgtk (NCBI metadata)
-vgtk <- read.csv("processed_data/processed_metadata/150725_metadata_coverage_90_country_Philippines_filtered.csv") %>%
+vgtk <- read.csv(vgtk_file) %>%
   mutate(Source = "vgtk")%>%
   mutate(Date_source = "date_collected")
 
 # Essel/REDCap
-mydata <- read.csv("raw_data/gathered_epi_metadata/ph_redcap_2024.v1.csv") %>%
+mydata <- read.csv(essel_file) %>%
   mutate(Source = "phd") %>%
   mutate(Isolate.ID = str_replace(Isolate.ID, "H-23-011Sk12", "H-23-011Sk_12")) %>% #corrects common typo
 mutate(Date_source = "date_collected")
 
 # Zhang 2025 paper
-zhang <- read.csv("raw_data/gathered_epi_metadata/zhang2025/Supplementary Table 3.csv")%>%
+zhang <- read.csv(zhang_link)%>%
   mutate(Date_source = "date_collected")
 
 # 2018 workshop trip data
-workshop <- read.csv("raw_data/gathered_epi_metadata/2018_workshop/2018_sequenced_collated_epi.csv")%>%
+workshop <- read.csv(workshop_link)%>%
   mutate(Date_source = "date_collected")%>%
   mutate(across(
     c(lab_date, Date_sorted, Date_tested),
@@ -374,7 +343,6 @@ dup_rows     # full rows to check
 # -----------------------------
 # Clean and apply RADDL corrections (Zhang updates)
 # -----------------------------
-raddl_link <- "https://docs.google.com/spreadsheets/d/1h9fdNvgfcmA02QDT3M9drNqsC2Zr9RlCYnklGqhiR4o/edit?usp=sharing"
 raddl_corrections <- gsheet2tbl(raddl_link)
 
 # Clean column names and trim whitespace
@@ -398,6 +366,7 @@ raddl_corrections <- raddl_corrections %>%
     Preferred_date = format(Preferred_date, "%d-%b-%Y")) %>%
       mutate(across(where(is.character), ~ str_to_sentence(.x)))
 
+
 # -----------------------------
 # Columns to update
 # -----------------------------
@@ -405,28 +374,32 @@ key_cols <- c("Preferred_date", "Barangay", "Municipality", "Province", "Host")
 
 # Make a copy of original
 phylo_meta_corrected <- phylo_meta
+# Create uppercase matching keys (do NOT overwrite Sample_ID)
+phylo_meta_corrected$Sample_ID_key <- toupper(str_trim(phylo_meta_corrected$Sample_ID))
+raddl_corrections$Sample_ID_key    <- toupper(str_trim(raddl_corrections$Sample_ID))
 
 # -----------------------------
 # Apply corrections safely column by column
 # -----------------------------
-for(col in key_cols){
-  # Get matching new values
-  new_vals <- raddl_corrections[[col]][match(phylo_meta_corrected$Sample_ID, raddl_corrections$Sample_ID)]
+for (col in key_cols) {
   
-  # Replace only if new value is not NA or blank
-  phylo_meta_corrected[[col]] <- ifelse(
-    !is.na(new_vals) & new_vals != "",
-    new_vals,
-    phylo_meta_corrected[[col]]
-  )
+  new_vals <- raddl_corrections[[col]][
+    match(
+      phylo_meta_corrected$Sample_ID_key,
+      raddl_corrections$Sample_ID_key
+    )
+  ]
+  
+  replace_idx <- !is.na(new_vals) & new_vals != ""
+  phylo_meta_corrected[[col]][replace_idx] <- new_vals[replace_idx]
 }
 
 # -----------------------------
 # Update Source ONLY for rows where at least one key column changed
 # -----------------------------
 changed_rows <- sapply(seq_len(nrow(phylo_meta)), function(i){
-  sid <- phylo_meta$Sample_ID[i]
-  if(sid %in% raddl_corrections$Sample_ID){
+  sid <- toupper(str_trim(phylo_meta$Sample_ID[i]))
+   if (sid %in% raddl_corrections$Sample_ID_key) {
     orig_vals <- phylo_meta[i, key_cols]
     new_vals  <- phylo_meta_corrected[i, key_cols]
     
@@ -457,7 +430,7 @@ phylo_meta_corrected$Source[changed_rows_safe] <- phylo_meta_corrected$Source[ch
 # -----------------------------
 # manual extraction/standardisation of location data all deposited in province col
 
-manual_corrections <- read.csv("processed_data/processed_metadata/LocationManualCorrections_05Jan26.csv")
+manual_corrections <- read.csv(cfg$manual_corrections$location)
 
 # Make a copy of original
 phylo_meta_corrected2 <- phylo_meta_corrected
@@ -515,7 +488,24 @@ phylo_meta_corrected2$Source[changed_rows_safe] <- phylo_meta_corrected2$Source[
 # -----------------------------
 # Final fixes
 # -----------------------------
+# -----------------------------
+# Manual correction: Province -> NA for specific sample
+# -----------------------------
+phylo_meta_corrected2$Province[
+  phylo_meta_corrected2$Sample_ID == "R4B-2019-5816"
+] <- NA_character_
 
+# Mark as manual correction in Source
+phylo_meta_corrected2$Source[
+  phylo_meta_corrected2$Sample_ID == "R4B-2019-5816"
+] <- phylo_meta_corrected2$Source[
+  phylo_meta_corrected2$Sample_ID == "R4B-2019-5816"
+] %>%
+  ifelse(
+    grepl("manual_correction", ., ignore.case = TRUE),
+    .,
+    paste0(., ifelse(. == "" | is.na(.), "", "; "), "manual_correction")
+  )
 # -----------------------------
 # Manual date entries for Zhang paper (raddl cases) based on sample ids 
 # -----------------------------
@@ -572,8 +562,9 @@ phylo_meta_corrected2 <- phylo_meta_corrected2 %>%
 # -----------------------------
 # Standardise host column - add cols for scientific, common and type host
 # -----------------------------
-# Standardise host data
-source("scripts/R/standardise_hosts.R")
+phylo_meta <- standardise_hosts(phylo_meta)
+phylo_meta_corrected <- standardise_hosts(phylo_meta_corrected)
+phylo_meta_corrected2 <- standardise_hosts(phylo_meta_corrected2)
 
 # -----------------------------
 # Write results to file
@@ -582,11 +573,19 @@ source("scripts/R/standardise_hosts.R")
 timestamp <- format(Sys.time(), "%d%b%y")
 records <- nrow(phylo_meta)
 
-# Build filename with timestamp
-outfile <- paste0("processed_data/processed_metadata/gathered_metadata/intermediate/",timestamp,"_gathered_metadata_n", records, ".csv")
-outfile2 <- paste0("processed_data/processed_metadata/gathered_metadata/intermediate/",timestamp,"_gathered_metadata_n",records,"_raddlCorrected.csv")
-outfile3 <- paste0("processed_data/processed_metadata/gathered_metadata/final/",timestamp,"_gathered_metadata_n", records,"_raddl_and_manual_Corrected.csv")
-# Write file
+# ---- WRITE FILES ----
+
+outfile  <- file.path(cfg$outputs$gathered_metadata_dir,
+                      paste0(timestamp, cfg$filenames$stage1$file_prefix, records, ".csv"))
+
+outfile2 <- file.path(cfg$outputs$gathered_metadata_dir,
+                      paste0(timestamp, cfg$filenames$stage1$file_prefix, records, cfg$filenames$stage1$output2))
+
+outfile3 <- file.path(cfg$outputs$final_dir,
+                      paste0(timestamp, cfg$filenames$stage1$file_prefix, records, cfg$filenames$stage1$output3))
+
 write.csv(phylo_meta, outfile, row.names = FALSE)
 write.csv(phylo_meta_corrected, outfile2, row.names = FALSE)
 write.csv(phylo_meta_corrected2, outfile3, row.names = FALSE)
+
+

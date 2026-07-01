@@ -8,11 +8,11 @@ run_log <- tibble(
   User = Sys.info()[["user"]],           # who ran it
   BEAST_version = "v1.10.5",             # update as needed
   Alignment = "PHL_sequences_withDatesLabeled_2025-12-02_n786.nextalign.aligned_concat/nc",
-  XML_file = "analysis/xml/PHL_explore9.xml",
+  XML_file = "analysis/xml/PHL_explore11.xml",
   Substitution_model = "coding=GTR+gamma, CP112, noncoding=GTR+gamma",
-  Clock_model = "Strict",
-  Clock_rate_prior = "Lognormal(mean=0.00028113, sd=0.4)",
-  Tree_prior = "Skygrid; 5 points since 86",
+  Clock_model = "UCLD",
+  Clock_rate_prior = "na",
+  Tree_prior = "constant",
   Chain_length = 5e8,
   Sampling_freq = 50000,
   Burn_in = "10%",
@@ -23,7 +23,7 @@ run_log <- tibble(
   Migration_model = "na",
   BSSVS = FALSE,
   Location_strategy = "na",
-  Notes = "Strict clock to compare to 7/8"
+  Notes = "ucld+constant"
 )
 
 # File to write log into

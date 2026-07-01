@@ -1,0 +1,423 @@
+"Province_from_meta","Municipality_from_meta","Barangay_clean","Barangay_std","Barangay_centroid_long","Barangay_centroid_lat"
+"Abra","Bangued","Agtangao","Abra-Bangued-Agtangao",120.6325711,17.5689627
+"Abra","Bangued","Calaba","Abra-Bangued-Calaba",120.6108787,17.61357336
+"Abra","Bucay","Palaquio","Abra-Bucay-Palaquio",120.75982,17.56347595
+"Abra","Lagangilang","Poblacion","Abra-Lagangilang-Poblacion",120.736801,17.61532731
+"Abra","Pidigan","Poblacion West","Abra-Pidigan-Poblacion West",120.5860828,17.57056492
+"Abra","San Quintin","Poblacion","Abra-San Quintin-Poblacion",120.518718,17.53971684
+"Abra","Tayum","Pias","Abra-Tayum-Pias",120.6642328,17.59858029
+"Abra","Tayum","Poblacion","Abra-Tayum-Poblacion",120.654023,17.61843654
+"Aklan","Tangalan","Baybay","Aklan-Tangalan-Baybay",122.266999,11.77026269
+"Albay","Daraga","Burgos","Albay-Daraga-Burgos",123.6874083,13.10339395
+"Albay","Daraga","Inarado","Albay-Daraga-Inarado",123.6764037,13.13927473
+"Albay","Daraga","San Roque","Albay-Daraga-San Roque",123.706309,13.15111847
+"Albay","Guinobatan","Calzada","Albay-Guinobatan-Calzada",123.5922751,13.18877047
+"Albay","Ligao City","Basag","Albay-Ligao City-Basag",123.5983274,13.27767878
+"Albay","Ligao City","Batang","Albay-Ligao City-Batang",123.5704472,13.25513437
+"Albay","Ligao City","Mahaba","Albay-Ligao City-Mahaba",123.5513545,13.27512078
+"Albay","Ligao City","Paulog","Albay-Ligao City-Paulog",123.5709329,13.23406841
+"Albay","Ligao City","Tuburan","Albay-Ligao City-Tuburan",123.5565762,13.24129434
+"Albay","Malinao","Bagumbayan","Albay-Malinao-Bagumbayan",123.7051331,13.3982009
+"Albay","Malinao","Labnig","Albay-Malinao-Labnig",123.6821063,13.37728156
+"Albay","Polangui","Ubaliw","Albay-Polangui-Ubaliw",123.4852905,13.28557649
+"Albay","Tabaco City","Panal","Albay-Tabaco City-Panal",123.7222312,13.35677929
+"Albay","Tabaco City","San Antonio","Albay-Tabaco City-San Antonio",123.6870465,13.34847199
+"Albay","Tiwi","Bariis","Albay-Tiwi-Bariis",123.604253,13.47100728
+"Albay","Tiwi","Tigbi","Albay-Tiwi-Tigbi",123.6811299,13.45611591
+"Antique","Tibiao","San Isidro","Antique-Tibiao-San Isidro",122.0404505,11.31853524
+"Apayao","Conner","Manag","Apayao-Conner-Manag",121.1622809,17.82963926
+"Bataan","Abucay","Calaylayan","Bataan-Abucay-Calaylayan",120.5027111,14.73388055
+"Bataan","Abucay","Omboy","Bataan-Abucay-Omboy",120.5438496,14.71518215
+"Bataan","Mariveles","Townsite","Bataan-Mariveles-Townsite",120.5758732,14.46411143
+"Batangas","Batangas City","Balete","Batangas-Batangas City-Balete",121.0681355,13.82658566
+"Batangas","Batangas City","San Miguel","Batangas-Batangas City-San Miguel",121.114792,13.71236756
+"Batangas","Calatagan","Lucsuhin","Batangas-Calatagan-Lucsuhin",120.6448007,13.88162024
+"Batangas","Calatagan","Santa Ana","Batangas-Calatagan-Santa Ana",120.6550413,13.79876905
+"Batangas","Cuenca","Dita","Batangas-Cuenca-Dita",121.0701635,13.92169386
+"Batangas","Lipa City","Antipolo Del Sur","Batangas-Lipa City-Antipolo Del Sur",121.1885846,13.91340194
+"Batangas","Lipa City","Sabang","Batangas-Lipa City-Sabang",121.1712625,13.95038806
+"Batangas","Padre Garcia","Tangob","Batangas-Padre Garcia-Tangob",121.2564939,13.88269186
+"Batangas","Tanauan City","Ambulong","Batangas-Tanauan City-Ambulong",121.0573333,14.09195572
+"Batangas","Tanauan City","Mabini","Batangas-Tanauan City-Mabini",121.1029976,14.05858326
+"Batangas","Tanauan City","Sulpoc","Batangas-Tanauan City-Sulpoc",121.0581493,14.14323789
+"Benguet","Baguio City","Apugan Loakan","Benguet-Baguio City-Apugan Loakan",120.6246021,16.38607868
+"Benguet","La Trinidad","Puguis","Benguet-La Trinidad-Puguis",120.5623914,16.44807431
+"Biliran","Caibiran","Alegria","Biliran-Caibiran-Alegria",124.5619561,11.59838544
+"Biliran","Caibiran","Caulangohan","Biliran-Caibiran-Caulangohan",124.5522427,11.59202458
+"Biliran","Caibiran","Manlabang","Biliran-Caibiran-Manlabang",124.5521056,11.55877191
+"Biliran","Kawayan","Balite","Biliran-Kawayan-Balite",124.3695084,11.68156842
+"Bukidnon","Libona","Gango","Bukidnon-Libona-Gango",124.6891532,8.400543174
+"Bukidnon","Malaybalay City","Dalwangan","Bukidnon-Malaybalay City-Dalwangan",125.0558045,8.212789222
+"Bukidnon","Maramag","Dologon","Bukidnon-Maramag-Dologon",125.0615965,7.847900383
+"Bukidnon","Maramag","North Poblacion","Bukidnon-Maramag-North Poblacion",125.0118886,7.760928354
+"Bulacan","Calumpit","Pungo","Bulacan-Calumpit-Pungo",120.808887,14.90597772
+"Bulacan","Guiguinto","Santa Cruz","Bulacan-Guiguinto-Santa Cruz",120.883747,14.83499434
+"Bulacan","Malolos City","Bulihan","Bulacan-Malolos City-Bulihan",120.8154185,14.85510981
+"Bulacan","Malolos City","Ligas","Bulacan-Malolos City-Ligas",120.870764,14.8482026
+"Bulacan","Malolos City","Matimbo","Bulacan-Malolos City-Matimbo",120.8563277,14.80235532
+"Bulacan","Marilao","Loma De Gato","Bulacan-Marilao-Loma De Gato",121.0339364,14.77292303
+"Bulacan","Pulilan","Inaon","Bulacan-Pulilan-Inaon",120.8453143,14.93477875
+"Bulacan","Pulilan","Paltao","Bulacan-Pulilan-Paltao",120.8755136,14.91191681
+"Bulacan","San Jose Del Monte City","Francisco Homes Guijo","Bulacan-San Jose Del Monte City-Francisco Homes Guijo",121.0905517,14.82395959
+"Bulacan","San Jose Del Monte City","Francisco Homes Narra","Bulacan-San Jose Del Monte City-Francisco Homes Narra",121.0857919,14.80515449
+"Bulacan","San Jose Del Monte City","Kaypian","Bulacan-San Jose Del Monte City-Kaypian",121.0679959,14.82045162
+"Bulacan","San Jose Del Monte City","Santa Cruz Ii","Bulacan-San Jose Del Monte City-Santa Cruz Ii",121.0731438,14.84381422
+"Bulacan","San Jose Del Monte City","Santo Cristo","Bulacan-San Jose Del Monte City-Santo Cristo",121.1147867,14.82451312
+"Bulacan","San Rafael","Caingin","Bulacan-San Rafael-Caingin",120.9691824,14.97925608
+"Cagayan","Enrile","Barangay Ii","Cagayan-Enrile-Barangay Ii",121.6842542,17.57360449
+"Cagayan","Peñablanca","Alimanao","Cagayan-Peñablanca-Alimanao",121.7745588,17.65290149
+"Cagayan","Peñablanca","Parabba","Cagayan-Peñablanca-Parabba",121.7973728,17.65054822
+"Cagayan","Tuguegarao City","Ugac Norte","Cagayan-Tuguegarao City-Ugac Norte",121.7185531,17.61499418
+"Camarines Norte","Basud","Bactas","Camarines Norte-Basud-Bactas",122.967893,14.08789749
+"Camarines Norte","Daet","Lag On","Camarines Norte-Daet-Lag On",122.9388248,14.12019869
+"Camarines Norte","Daet","Mancruz","Camarines Norte-Daet-Mancruz",122.9533413,14.09064732
+"Camarines Norte","Labo","Dalas","Camarines Norte-Labo-Dalas",122.8038071,14.14753001
+"Camarines Norte","Paracale","Batobalani","Camarines Norte-Paracale-Batobalani",122.7412891,14.23568243
+"Camarines Norte","Talisay","Poblacion","Camarines Norte-Talisay-Poblacion",122.9191305,14.13997671
+"Camarines Norte","Vinzons","Calangcawan Sur","Camarines Norte-Vinzons-Calangcawan Sur",122.9177726,14.17096847
+"Camarines Sur","Iriga City","San Nicolas","Camarines Sur-Iriga City-San Nicolas",123.420088,13.43545652
+"Camarines Sur","Libmanan","Cuyapi","Camarines Sur-Libmanan-Cuyapi",123.1090224,13.69635681
+"Camarines Sur","Naga City","Cararayan","Camarines Sur-Naga City-Cararayan",123.2423294,13.63402611
+"Camarines Sur","Naga City","Carolina","Camarines Sur-Naga City-Carolina",123.2883533,13.65525652
+"Camarines Sur","Naga City","Dinaga","Camarines Sur-Naga City-Dinaga",123.194283,13.63149074
+"Camarines Sur","Sagnay","Catalotoan","Camarines Sur-Sagnay-Catalotoan",123.4733143,13.53857132
+"Camarines Sur","Sipocot","Azucena","Camarines Sur-Sipocot-Azucena",122.9661288,13.77586984
+"Camarines Sur","Sipocot","Tara","Camarines Sur-Sipocot-Tara",122.9758137,13.74765217
+"Capiz","Jamindan","Poblacion","Capiz-Jamindan-Poblacion",122.5135926,11.40992754
+"Cavite","Amadeo","Dagatan","Cavite-Amadeo-Dagatan",120.930574,14.18543864
+"Cavite","Bacoor","Molino Vi","Cavite-Bacoor-Molino Vi",120.9850087,14.41392463
+"Cavite","Dasmariñas","Santa Fe","Cavite-Dasmariñas-Santa Fe",120.9618041,14.32169494
+"Cavite","General Trias","Buenavista I","Cavite-General Trias-Buenavista I",120.8955722,14.32188246
+"Cavite","General Trias","Buenavista Ii","Cavite-General Trias-Buenavista Ii",120.9004509,14.31374346
+"Cavite","General Trias","Pinagtipunan","Cavite-General Trias-Pinagtipunan",120.8768882,14.36831453
+"Cavite","General Trias","San Francisco","Cavite-General Trias-San Francisco",120.9188595,14.3134323
+"Cavite","General Trias","Tejero","Cavite-General Trias-Tejero",120.8669282,14.40097042
+"Cavite","Imus","Anabu I B","Cavite-Imus-Anabu I B",120.9336354,14.39287571
+"Cavite","Imus","Palico Ii","Cavite-Imus-Palico Ii",120.9426783,14.42646525
+"Cavite","Imus","Pasong Buaya Ii","Cavite-Imus-Pasong Buaya Ii",120.9591399,14.39690568
+"Cavite","Indang","Alulod","Cavite-Indang-Alulod",120.8839483,14.22177011
+"Cavite","Naic","Malainen Luma","Cavite-Naic-Malainen Luma",120.8065087,14.25566627
+"Cavite","Noveleta","San Rafael Ii","Cavite-Noveleta-San Rafael Ii",120.8780749,14.44751588
+"Cavite","Tanza","Capipisa","Cavite-Tanza-Capipisa",120.7921883,14.35157864
+"Cavite","Tanza","Paradahan I","Cavite-Tanza-Paradahan I",120.8568948,14.32121835
+"Cavite","Tanza","Tanauan","Cavite-Tanza-Tanauan",120.831501,14.29253734
+"Cebu","Argao","Binlod","Cebu-Argao-Binlod",123.6054159,9.923404525
+"Cebu","Argao","Casay","Cebu-Argao-Casay",123.551382,9.828875145
+"Cebu","Carmen","Dawis Norte","Cebu-Carmen-Dawis Norte",124.0143903,10.57662658
+"Cebu","Cebu City","Apas","Cebu-Cebu City-Apas",123.9110032,10.33620573
+"Cebu","Cebu City","Busay","Cebu-Cebu City-Busay",123.8883529,10.35948337
+"Cebu","Cebu City","Guadalupe","Cebu-Cebu City-Guadalupe",123.8784937,10.31811518
+"Cebu","Cebu City","Mabini","Cebu-Cebu City-Mabini",123.915756,10.45757979
+"Cebu","Cebu City","Mabolo","Cebu-Cebu City-Mabolo",123.9179536,10.31477593
+"Cebu","Cebu City","Pardo","Cebu-Cebu City-Pardo",123.8511409,10.28912035
+"Cebu","Cebu City","Pit Os","Cebu-Cebu City-Pit Os",123.9213036,10.39348785
+"Cebu","Cebu City","Tisa","Cebu-Cebu City-Tisa",123.869882,10.3024413
+"Cebu","Compostela","Poblacion","Cebu-Compostela-Poblacion",124.0064293,10.4524768
+"Cebu","Dalaguete","Lanao","Cebu-Dalaguete-Lanao",123.5031322,9.801152839
+"Cebu","Mandaue City","Looc","Cebu-Mandaue City-Looc",123.9481347,10.32043261
+"Compostela Valley","Compostela","Poblacion","Compostela Valley-Compostela-Poblacion",126.0873875,7.667296744
+"Davao Del Norte","Samal City","Camudmud","Davao Del Norte-Samal City-Camudmud",125.703611,7.184622322
+"Davao Del Norte","Tagum City","Apokon","Davao Del Norte-Tagum City-Apokon",125.8274475,7.415780344
+"Davao Del Norte","Tagum City","Mankilam","Davao Del Norte-Tagum City-Mankilam",125.7843262,7.459564609
+"Davao Del Sur","Davao City","Bago Aplaya","Davao Del Sur-Davao City-Bago Aplaya",125.5304838,7.042169799
+"Davao Del Sur","Davao City","Buhangin","Davao Del Sur-Davao City-Buhangin",125.6110905,7.101290925
+"Davao Del Sur","Davao City","Calinan","Davao Del Sur-Davao City-Calinan",125.4615787,7.190952388
+"Davao Del Sur","Davao City","Tacunan","Davao Del Sur-Davao City-Tacunan",125.5301016,7.10126492
+"Davao Del Sur","Davao City","Talomo","Davao Del Sur-Davao City-Talomo",125.5524616,7.056021675
+"Davao Del Sur","Davao City","Toril","Davao Del Sur-Davao City-Toril",125.4963196,7.018670452
+"Davao Del Sur","Davao City","Tugbok","Davao Del Sur-Davao City-Tugbok",125.4826133,7.102760882
+"Davao Del Sur","Digos City","Cogon","Davao Del Sur-Digos City-Cogon",125.3790238,6.759644416
+"Davao Del Sur","Magsaysay","Poblacion","Davao Del Sur-Magsaysay-Poblacion",125.1846137,6.788807257
+"Guimaras","Buenavista","Avila","Guimaras-Buenavista-Avila",122.7042829,10.68763288
+"Guimaras","Nueva Valencia","Igang","Guimaras-Nueva Valencia-Igang",122.5347059,10.50758526
+"Guimaras","San Lorenzo","M. Chavez","Guimaras-San Lorenzo-M. Chavez",122.6962797,10.60576581
+"Ilocos Sur","Tagudin","Cabugbugan","Ilocos Sur-Tagudin-Cabugbugan",120.4809206,16.94097418
+"Iloilo","Ajuy","Silagon","Iloilo-Ajuy-Silagon",123.0846944,11.15684471
+"Iloilo","Calinog","Camalongo","Iloilo-Calinog-Camalongo",122.5234971,11.1625241
+"Iloilo","Maasin","Thtp Pob","Iloilo-Maasin-Thtp Pob",122.4351398,10.8923188
+"Iloilo","Pavia","Jibao An","Iloilo-Pavia-Jibao An",122.5126916,10.75322741
+"Iloilo","Sara","Domingo","Iloilo-Sara-Domingo",122.9675429,11.27698153
+"Iloilo","Sara","Labigan","Iloilo-Sara-Labigan",123.0063873,11.24191167
+"Isabela","Cabagan","Ngarag","Isabela-Cabagan-Ngarag",121.7872157,17.4150853
+"Isabela","Roxas","Luna","Isabela-Roxas-Luna",121.6175098,17.09642271
+"Isabela","San Pablo","Auitan","Isabela-San Pablo-Auitan",121.7926935,17.46773255
+"Isabela","Santa Maria","Poblacion 1","Isabela-Santa Maria-Poblacion 1",121.7565861,17.46285519
+"Isabela","Tumauini","Ugad","Isabela-Tumauini-Ugad",121.8247683,17.30236875
+"Kalinga","Tabuk City","Bulanao","Kalinga-Tabuk City-Bulanao",121.4759853,17.3969137
+"Kalinga","Tabuk City","San Juan","Kalinga-Tabuk City-San Juan",121.4746713,17.43549661
+"La Union","Bauang","Cabisilan","La Union-Bauang-Cabisilan",120.3373841,16.54373096
+"La Union","Santo Tomas","Namboongan","La Union-Santo Tomas-Namboongan",120.384961,16.30584428
+"Laguna","Alaminos","San Miguel","Laguna-Alaminos-San Miguel",121.2538574,14.05242814
+"Laguna","Biñan","Santo Tomas","Laguna-Biñan-Santo Tomas",121.0710271,14.30651765
+"Laguna","Cabuyao","Mamatid","Laguna-Cabuyao-Mamatid",121.1519995,14.23859397
+"Laguna","Calamba City","Canlubang","Laguna-Calamba City-Canlubang",121.079103,14.19952026
+"Laguna","Calamba City","Mayapa","Laguna-Calamba City-Mayapa",121.1196324,14.20802409
+"Laguna","Calamba City","Paciano Rizal","Laguna-Calamba City-Paciano Rizal",121.1331567,14.21759706
+"Laguna","Calamba City","Pansol","Laguna-Calamba City-Pansol",121.1768016,14.18445635
+"Laguna","Calauan","Dayap","Laguna-Calauan-Dayap",121.3341211,14.1800434
+"Laguna","Los Baños","Anos","Laguna-Los Baños-Anos",121.2200217,14.16074272
+"Laguna","San Pablo City","San Rafael","Laguna-San Pablo City-San Rafael",121.2980371,14.06861912
+"Laguna","Santa Cruz","Bubukal","Laguna-Santa Cruz-Bubukal",121.4031313,14.26411325
+"Laguna","Santa Rosa City","Balibago","Laguna-Santa Rosa City-Balibago",121.1014129,14.29581861
+"Laguna","Santa Rosa City","Caingin","Laguna-Santa Rosa City-Caingin",121.1213864,14.30327368
+"Laguna","Santa Rosa City","Sinalhan","Laguna-Santa Rosa City-Sinalhan",121.1073498,14.3296458
+"Laguna","Siniloan","Mayatba","Laguna-Siniloan-Mayatba",121.4854581,14.43418181
+"Lanao Del Norte","Baroy","Bagong Dawis","Lanao Del Norte-Baroy-Bagong Dawis",123.7872057,8.004310914
+"Lanao Del Norte","Iligan City","Abuno","Lanao Del Norte-Iligan City-Abuno",124.2546797,8.170706195
+"Lanao Del Norte","Iligan City","Del Carmen","Lanao Del Norte-Iligan City-Del Carmen",124.2592838,8.230841316
+"Leyte","Hilongos","Liberty","Leyte-Hilongos-Liberty",124.7617693,10.38774701
+"Marinduque","Boac","Agumaymayan","Marinduque-Boac-Agumaymayan",121.8997201,13.44903953
+"Marinduque","Boac","Apitong","Marinduque-Boac-Apitong",121.8685301,13.45532818
+"Marinduque","Boac","Balimbing","Marinduque-Boac-Balimbing",121.8810946,13.43592831
+"Marinduque","Boac","Balogo","Marinduque-Boac-Balogo",121.8298552,13.46762735
+"Marinduque","Boac","Bamban","Marinduque-Boac-Bamban",121.8774381,13.42414763
+"Marinduque","Boac","Bangbangalon","Marinduque-Boac-Bangbangalon",121.8277717,13.43808093
+"Marinduque","Boac","Bunganay","Marinduque-Boac-Bunganay",121.8386334,13.39011695
+"Marinduque","Boac","Cawit","Marinduque-Boac-Cawit",121.8377036,13.38137148
+"Marinduque","Boac","Hinapulan","Marinduque-Boac-Hinapulan",121.9406178,13.40415205
+"Marinduque","Boac","Ihatub","Marinduque-Boac-Ihatub",121.8308416,13.423325
+"Marinduque","Boac","Laylay","Marinduque-Boac-Laylay",121.8204462,13.4366971
+"Marinduque","Boac","Lupac","Marinduque-Boac-Lupac",121.8184652,13.45889024
+"Marinduque","Boac","Mainit","Marinduque-Boac-Mainit",121.8836054,13.40623126
+"Marinduque","Boac","Maligaya","Marinduque-Boac-Maligaya",121.8409805,13.47350738
+"Marinduque","Boac","Malusak","Marinduque-Boac-Malusak",121.8416924,13.44705442
+"Marinduque","Boac","Murallon","Marinduque-Boac-Murallon",121.8369886,13.4491251
+"Marinduque","Boac","Pili","Marinduque-Boac-Pili",121.8261635,13.46416124
+"Marinduque","Boac","Poctoy","Marinduque-Boac-Poctoy",121.8688715,13.43106357
+"Marinduque","Boac","Poras","Marinduque-Boac-Poras",121.8331845,13.45588697
+"Marinduque","Boac","Sawi","Marinduque-Boac-Sawi",121.8537285,13.44079529
+"Marinduque","Boac","Tabi","Marinduque-Boac-Tabi",121.839075,13.45535691
+"Marinduque","Boac","Tabigue","Marinduque-Boac-Tabigue",121.8220243,13.45072015
+"Marinduque","Boac","Tampus","Marinduque-Boac-Tampus",121.8476125,13.44638104
+"Marinduque","Buenavista","Bagacay","Marinduque-Buenavista-Bagacay",121.98992,13.24872506
+"Marinduque","Buenavista","Barangay I","Marinduque-Buenavista-Barangay I",121.9408056,13.25685194
+"Marinduque","Buenavista","Barangay Ii","Marinduque-Buenavista-Barangay Ii",121.9433932,13.25618708
+"Marinduque","Buenavista","Barangay Iv","Marinduque-Buenavista-Barangay Iv",121.9466754,13.25348144
+"Marinduque","Buenavista","Bicas Bicas","Marinduque-Buenavista-Bicas Bicas",122.002693,13.23898919
+"Marinduque","Buenavista","Caigangan","Marinduque-Buenavista-Caigangan",121.9339544,13.26537469
+"Marinduque","Buenavista","Daykitin","Marinduque-Buenavista-Daykitin",121.9211576,13.27685271
+"Marinduque","Buenavista","Yook","Marinduque-Buenavista-Yook",121.9825819,13.2248317
+"Marinduque","Gasan","Bahi","Marinduque-Gasan-Bahi",121.836607,13.3716428
+"Marinduque","Gasan","Bangbang","Marinduque-Gasan-Bangbang",121.8426327,13.3436726
+"Marinduque","Gasan","Cabugao","Marinduque-Gasan-Cabugao",121.8469502,13.35307501
+"Marinduque","Gasan","Mahunig","Marinduque-Gasan-Mahunig",121.8538846,13.31668366
+"Marinduque","Gasan","Mangiliol","Marinduque-Gasan-Mangiliol",121.8390169,13.35838433
+"Marinduque","Gasan","Masiga","Marinduque-Gasan-Masiga",121.8280315,13.35806517
+"Marinduque","Gasan","Matandang Gasan","Marinduque-Gasan-Matandang Gasan",121.8716899,13.32602005
+"Marinduque","Mogpog","Bocboc","Marinduque-Mogpog-Bocboc",121.9405445,13.46707715
+"Marinduque","Mogpog","Laon","Marinduque-Mogpog-Laon",121.8522235,13.49093369
+"Marinduque","Mogpog","Mendez","Marinduque-Mogpog-Mendez",121.9003473,13.51141751
+"Marinduque","Mogpog","Villa Mendez","Marinduque-Mogpog-Villa Mendez",121.8620214,13.48003142
+"Marinduque","Santa Cruz","Angas","Marinduque-Santa Cruz-Angas",122.104868,13.4363568
+"Marinduque","Santa Cruz","Pulong Parang","Marinduque-Santa Cruz-Pulong Parang",122.059477,13.41389295
+"Marinduque","Santa Cruz","San Isidro","Marinduque-Santa Cruz-San Isidro",121.9372193,13.52339776
+"Marinduque","Santa Cruz","Tawiran","Marinduque-Santa Cruz-Tawiran",122.0731029,13.45103258
+"Marinduque","Torrijos","Buangan","Marinduque-Torrijos-Buangan",122.0575589,13.30898549
+"Marinduque","Torrijos","Dampulan","Marinduque-Torrijos-Dampulan",122.0341927,13.23404195
+"Marinduque","Torrijos","Malibago","Marinduque-Torrijos-Malibago",122.0065114,13.28661105
+"Marinduque","Torrijos","Marlangga","Marinduque-Torrijos-Marlangga",122.086397,13.33378838
+"Marinduque","Torrijos","Poblacion","Marinduque-Torrijos-Poblacion",122.0775069,13.32438678
+"Metropolitan Manila","Las Piñas","Talon Dos","Metropolitan Manila-Las Piñas-Talon Dos",120.9866842,14.43751719
+"Metropolitan Manila","Makati City","Forbes Park","Metropolitan Manila-Makati City-Forbes Park",121.03617,14.54775998
+"Metropolitan Manila","Muntinlupa","Bayanan","Metropolitan Manila-Muntinlupa-Bayanan",121.0459716,14.40930729
+"Metropolitan Manila","Muntinlupa","Cupang","Metropolitan Manila-Muntinlupa-Cupang",121.0389322,14.43521643
+"Metropolitan Manila","Muntinlupa","Poblacion","Metropolitan Manila-Muntinlupa-Poblacion",121.0248766,14.38273603
+"Metropolitan Manila","Muntinlupa","Putatan","Metropolitan Manila-Muntinlupa-Putatan",121.0380197,14.39810416
+"Metropolitan Manila","Muntinlupa","Sucat","Metropolitan Manila-Muntinlupa-Sucat",121.0496129,14.46240041
+"Metropolitan Manila","Parañaque","Don Bosco","Metropolitan Manila-Parañaque-Don Bosco",121.025364,14.48407362
+"Metropolitan Manila","Parañaque","San Dionisio","Metropolitan Manila-Parañaque-San Dionisio",120.9930098,14.48706426
+"Metropolitan Manila","Quezon City","South Triangle","Metropolitan Manila-Quezon City-South Triangle",121.0337856,14.63730387
+"Metropolitan Manila","Taguig","Lower Bicutan","Metropolitan Manila-Taguig-Lower Bicutan",121.0608058,14.50109439
+"Metropolitan Manila","Taguig","Upper Bicutan","Metropolitan Manila-Taguig-Upper Bicutan",121.0522635,14.4924384
+"Misamis Oriental","Balingoan","San Alonzo","Misamis Oriental-Balingoan-San Alonzo",124.8390999,8.995334095
+"Misamis Oriental","Cagayan De Oro City","Agusan","Misamis Oriental-Cagayan De Oro City-Agusan",124.7512883,8.484244454
+"Misamis Oriental","Cagayan De Oro City","Balulang","Misamis Oriental-Cagayan De Oro City-Balulang",124.6268965,8.444358474
+"Misamis Oriental","Cagayan De Oro City","Bugo","Misamis Oriental-Cagayan De Oro City-Bugo",124.7808132,8.502107315
+"Misamis Oriental","Cagayan De Oro City","Bulua","Misamis Oriental-Cagayan De Oro City-Bulua",124.6176911,8.509081295
+"Misamis Oriental","Cagayan De Oro City","Canito An","Misamis Oriental-Cagayan De Oro City-Canito An",124.5942245,8.482320289
+"Misamis Oriental","Cagayan De Oro City","Carmen","Misamis Oriental-Cagayan De Oro City-Carmen",124.6313154,8.477774985
+"Misamis Oriental","Cagayan De Oro City","Kauswagan","Misamis Oriental-Cagayan De Oro City-Kauswagan",124.6357028,8.495733755
+"Misamis Oriental","Cagayan De Oro City","Lapasan","Misamis Oriental-Cagayan De Oro City-Lapasan",124.6643745,8.480883536
+"Misamis Oriental","Cagayan De Oro City","Lumbia","Misamis Oriental-Cagayan De Oro City-Lumbia",124.5904064,8.414467212
+"Misamis Oriental","El Salvador City","Molugan","Misamis Oriental-El Salvador City-Molugan",124.5665461,8.534679844
+"Misamis Oriental","El Salvador City","Sinaloc","Misamis Oriental-El Salvador City-Sinaloc",124.50676,8.569050993
+"Misamis Oriental","Gingoog City","Agay Ayan","Misamis Oriental-Gingoog City-Agay Ayan",125.0488221,8.858866429
+"Misamis Oriental","Gingoog City","Anakan","Misamis Oriental-Gingoog City-Anakan",125.1586557,8.842757464
+"Misamis Oriental","Gingoog City","Punong","Misamis Oriental-Gingoog City-Punong",125.14715,8.838073591
+"Misamis Oriental","Manticao","Poblacion","Misamis Oriental-Manticao-Poblacion",124.2876829,8.398671563
+"Misamis Oriental","Opol","Bonbon","Misamis Oriental-Opol-Bonbon",124.5706182,8.521589082
+"Misamis Oriental","Opol","Poblacion","Misamis Oriental-Opol-Poblacion",124.5735557,8.519369773
+"Mountain Province","Paracelis","Poblacion","Mountain Province-Paracelis-Poblacion",121.3857393,17.20952206
+"Mountain Province","Sadanga","Betwagan","Mountain Province-Sadanga-Betwagan",121.0790373,17.16235754
+"Negros Occidental","Kabankalan City","Orong","Negros Occidental-Kabankalan City-Orong",122.8401747,9.946878872
+"North Cotabato","Aleosan","San Mateo","North Cotabato-Aleosan-San Mateo",124.5834131,7.148609843
+"North Cotabato","Kabacan","Poblacion","North Cotabato-Kabacan-Poblacion",124.828355,7.109458751
+"North Cotabato","President Roxas","Labu O","North Cotabato-President Roxas-Labu O",125.0305618,7.129753471
+"North Cotabato","President Roxas","Poblacion","North Cotabato-President Roxas-Poblacion",125.0502613,7.14628737
+"Nueva Ecija","Cabanatuan City","Dionisio S. Garcia","Nueva Ecija-Cabanatuan City-Dionisio S. Garcia",120.9602304,15.47339707
+"Nueva Ecija","Cabanatuan City","Pamaldan","Nueva Ecija-Cabanatuan City-Pamaldan",120.9307092,15.49196894
+"Nueva Ecija","Cabanatuan City","Sangitan","Nueva Ecija-Cabanatuan City-Sangitan",120.9684576,15.49158621
+"Nueva Ecija","Cabanatuan City","Sangitan East","Nueva Ecija-Cabanatuan City-Sangitan East",120.9732772,15.49351087
+"Nueva Ecija","Gapan City","Santa Cruz","Nueva Ecija-Gapan City-Santa Cruz",120.9977723,15.28767928
+"Nueva Ecija","Llanera","Plaridel","Nueva Ecija-Llanera-Plaridel",121.0009925,15.6579541
+"Nueva Ecija","Palayan City","Atate","Nueva Ecija-Palayan City-Atate",121.1031845,15.56413566
+"Nueva Vizcaya","Kayapa","Pampang","Nueva Vizcaya-Kayapa-Pampang",120.8771038,16.35659116
+"Nueva Vizcaya","Solano","Quezon","Nueva Vizcaya-Solano-Quezon",121.1705478,16.51636925
+"Occidental Mindoro","Calintaan","Concepcion","Occidental Mindoro-Calintaan-Concepcion",120.9300195,12.62760738
+"Occidental Mindoro","Mamburao","Balansay","Occidental Mindoro-Mamburao-Balansay",120.6600799,13.26264806
+"Occidental Mindoro","Rizal","Rumbang","Occidental Mindoro-Rizal-Rumbang",120.9675839,12.47264569
+"Occidental Mindoro","San Jose","Barangay 7","Occidental Mindoro-San Jose-Barangay 7",121.0739214,12.34949485
+"Oriental Mindoro","Baco","Bangkatan","Oriental Mindoro-Baco-Bangkatan",121.0846923,13.35757488
+"Oriental Mindoro","Baco","Malapad","Oriental Mindoro-Baco-Malapad",121.1062273,13.39354669
+"Oriental Mindoro","Baco","Mangangan I","Oriental Mindoro-Baco-Mangangan I",121.0602011,13.33467344
+"Oriental Mindoro","Baco","Mayabig","Oriental Mindoro-Baco-Mayabig",121.0476468,13.26064632
+"Oriental Mindoro","Baco","Tagumpay","Oriental Mindoro-Baco-Tagumpay",121.11239,13.35280817
+"Oriental Mindoro","Bansud","Poblacion","Oriental Mindoro-Bansud-Poblacion",121.4611416,12.84652574
+"Oriental Mindoro","Bongabong","Anilao","Oriental Mindoro-Bongabong-Anilao",121.5018946,12.7237188
+"Oriental Mindoro","Bongabong","Bagumbayan I","Oriental Mindoro-Bongabong-Bagumbayan I",121.4748503,12.74706568
+"Oriental Mindoro","Calapan City","Baruyan","Oriental Mindoro-Calapan City-Baruyan",121.1359505,13.35919359
+"Oriental Mindoro","Calapan City","Camilmil","Oriental Mindoro-Calapan City-Camilmil",121.1833225,13.40118777
+"Oriental Mindoro","Calapan City","Canubing I","Oriental Mindoro-Calapan City-Canubing I",121.1373121,13.34916389
+"Oriental Mindoro","Calapan City","Ilaya","Oriental Mindoro-Calapan City-Ilaya",121.1938885,13.41158277
+"Oriental Mindoro","Calapan City","Parang","Oriental Mindoro-Calapan City-Parang",121.2126546,13.40593075
+"Oriental Mindoro","Calapan City","Sapul","Oriental Mindoro-Calapan City-Sapul",121.2021999,13.35947141
+"Oriental Mindoro","Gloria","Balete","Oriental Mindoro-Gloria-Balete",121.4763888,12.93990519
+"Oriental Mindoro","Gloria","Maligaya","Oriental Mindoro-Gloria-Maligaya",121.4769904,12.97843859
+"Oriental Mindoro","Gloria","Narra","Oriental Mindoro-Gloria-Narra",121.4730046,12.95539754
+"Oriental Mindoro","Mansalay","B. Del Mundo","Oriental Mindoro-Mansalay-B. Del Mundo",121.4645635,12.53191189
+"Oriental Mindoro","Mansalay","Balugo","Oriental Mindoro-Mansalay-Balugo",121.4499548,12.58288864
+"Oriental Mindoro","Mansalay","Don Pedro","Oriental Mindoro-Mansalay-Don Pedro",121.3304249,12.50358703
+"Oriental Mindoro","Mansalay","Poblacion","Oriental Mindoro-Mansalay-Poblacion",121.4385791,12.53483774
+"Oriental Mindoro","Pinamalayan","Palayan","Oriental Mindoro-Pinamalayan-Palayan",121.4773762,13.07193092
+"Oriental Mindoro","Pinamalayan","Panggulayan","Oriental Mindoro-Pinamalayan-Panggulayan",121.4885383,13.07428907
+"Oriental Mindoro","Pola","Bayanan","Oriental Mindoro-Pola-Bayanan",121.4281861,13.164358
+"Oriental Mindoro","Puerto Galera","Aninuan","Oriental Mindoro-Puerto Galera-Aninuan",120.8994009,13.46836841
+"Oriental Mindoro","Puerto Galera","Balatero","Oriental Mindoro-Puerto Galera-Balatero",120.8836262,13.34693739
+"Oriental Mindoro","Puerto Galera","San Isidro","Oriental Mindoro-Puerto Galera-San Isidro",120.8703821,13.37785692
+"Oriental Mindoro","Puerto Galera","Tabinay","Oriental Mindoro-Puerto Galera-Tabinay",120.9479692,13.48980136
+"Oriental Mindoro","Roxas","Bagumbayan","Oriental Mindoro-Roxas-Bagumbayan",121.5209491,12.5902022
+"Oriental Mindoro","Roxas","Libertad","Oriental Mindoro-Roxas-Libertad",121.4834256,12.62207342
+"Oriental Mindoro","Roxas","Libtong","Oriental Mindoro-Roxas-Libtong",121.5031667,12.62432924
+"Oriental Mindoro","Roxas","San Jose","Oriental Mindoro-Roxas-San Jose",121.5508793,12.60577238
+"Oriental Mindoro","San Teodoro","Ilag","Oriental Mindoro-San Teodoro-Ilag",120.9775215,13.45164877
+"Oriental Mindoro","Victoria","Poblacion I","Oriental Mindoro-Victoria-Poblacion I",121.2853345,13.17380713
+"Oriental Mindoro","Victoria","Poblacion Iii","Oriental Mindoro-Victoria-Poblacion Iii",121.2550578,13.1693714
+"Oriental Mindoro","Victoria","Poblacion Iv","Oriental Mindoro-Victoria-Poblacion Iv",121.2841142,13.19101365
+"Oriental Mindoro","Victoria","San Narciso","Oriental Mindoro-Victoria-San Narciso",121.3126187,13.18692736
+"Palawan","Bataraza","Culandanum","Palawan-Bataraza-Culandanum",117.4505856,8.672704102
+"Pampanga","Angeles City","San Jose","Pampanga-Angeles City-San Jose",120.6116125,15.11909883
+"Pampanga","Apalit","Colgante","Pampanga-Apalit-Colgante",120.7552449,14.93570413
+"Pampanga","Apalit","San Vicente","Pampanga-Apalit-San Vicente",120.7747062,14.9438104
+"Pampanga","Floridablanca","San Jose","Pampanga-Floridablanca-San Jose",120.5279683,14.98615131
+"Pampanga","Floridablanca","San Nicolas","Pampanga-Floridablanca-San Nicolas",120.5307416,14.96730578
+"Pampanga","Floridablanca","Solib","Pampanga-Floridablanca-Solib",120.5551283,14.96179026
+"Pampanga","Lubao","Lourdes","Pampanga-Lubao-Lourdes",120.5465128,14.86873217
+"Pampanga","Mabalacat","Mabiga","Pampanga-Mabalacat-Mabiga",120.5927285,15.20022828
+"Pampanga","Masantol","San Isidro Matua","Pampanga-Masantol-San Isidro Matua",120.6921261,14.86961495
+"Pampanga","Mexico","Laput","Pampanga-Mexico-Laput",120.7443531,15.10418047
+"Pampanga","Minalin","San Isidro","Pampanga-Minalin-San Isidro",120.7307897,14.94849105
+"Pampanga","Porac","Pulong Santol","Pampanga-Porac-Pulong Santol",120.5896891,15.04220762
+"Pampanga","San Simon","San Jose","Pampanga-San Simon-San Jose",120.8058261,14.98174713
+"Pampanga","San Simon","Santo Niño","Pampanga-San Simon-Santo Niño",120.7944494,14.97890595
+"Pangasinan","Aguilar","Buer","Pangasinan-Aguilar-Buer",120.2108016,15.81035873
+"Pangasinan","Aguilar","Calsib","Pangasinan-Aguilar-Calsib",120.2777414,15.83927364
+"Pangasinan","Anda","Mal Ong","Pangasinan-Anda-Mal Ong",119.930972,16.29916464
+"Pangasinan","Basista","Poblacion","Pangasinan-Basista-Poblacion",120.410392,15.855897
+"Pangasinan","Binalonan","Balangobong","Pangasinan-Binalonan-Balangobong",120.6020198,16.02586675
+"Pangasinan","Binmaley","Tombor","Pangasinan-Binmaley-Tombor",120.3183463,15.98976361
+"Pangasinan","Bolinao","Tara","Pangasinan-Bolinao-Tara",119.8926407,16.29688887
+"Pangasinan","Burgos","Papallasen","Pangasinan-Burgos-Papallasen",119.8639546,16.03091667
+"Pangasinan","Calasiao","Nalsian","Pangasinan-Calasiao-Nalsian",120.3515891,16.01698892
+"Pangasinan","San Carlos City","Coliling","Pangasinan-San Carlos City-Coliling",120.3832235,15.92115981
+"Pangasinan","Urbiztondo","Malibong","Pangasinan-Urbiztondo-Malibong",120.3222202,15.83625041
+"Pangasinan","Urbiztondo","Real","Pangasinan-Urbiztondo-Real",120.3589953,15.81001421
+"Quezon","Candelaria","Pahinga Sur","Quezon-Candelaria-Pahinga Sur",121.409281,13.90748432
+"Quezon","Gumaca","Pipisik","Quezon-Gumaca-Pipisik",122.1033859,13.92169003
+"Quezon","Infanta","Binonoan","Quezon-Infanta-Binonoan",121.6569383,14.69555432
+"Quezon","Lucena City","Gulang Gulang","Quezon-Lucena City-Gulang Gulang",121.6068283,13.96393287
+"Quezon","Lucena City","Ilayang Iyam","Quezon-Lucena City-Ilayang Iyam",121.601075,13.93995606
+"Quezon","Mauban","Daungan","Quezon-Mauban-Daungan",121.7327014,14.19068216
+"Quezon","Mauban","Lual","Quezon-Mauban-Lual",121.728254,14.1908206
+"Quezon","Mauban","Rizaliana","Quezon-Mauban-Rizaliana",121.7268431,14.18486467
+"Quezon","Mauban","Sadsaran","Quezon-Mauban-Sadsaran",121.7309965,14.18169741
+"Quezon","Mulanay","Ilayang Cambuga","Quezon-Mulanay-Ilayang Cambuga",122.4808395,13.54942913
+"Quezon","Tayabas City","Baguio","Quezon-Tayabas City-Baguio",121.5830181,14.02098369
+"Rizal","Angono","Mahabang Parang","Rizal-Angono-Mahabang Parang",121.1825037,14.55448461
+"Rizal","Angono","San Isidro","Rizal-Angono-San Isidro",121.1553749,14.54694113
+"Rizal","Binangonan","San Carlos","Rizal-Binangonan-San Carlos",121.2532082,14.30528472
+"Rizal","Pililla","Bagumbayan","Rizal-Pililla-Bagumbayan",121.3321006,14.48695005
+"Romblon","Alcantara","Bonlao","Romblon-Alcantara-Bonlao",122.0481429,12.31440656
+"Romblon","Alcantara","Calagonsao","Romblon-Alcantara-Calagonsao",122.0792549,12.34755536
+"Romblon","Alcantara","Camili","Romblon-Alcantara-Camili",122.042413,12.26016749
+"Romblon","Alcantara","Poblacion","Romblon-Alcantara-Poblacion",122.0532863,12.25985474
+"Romblon","Alcantara","San Isidro","Romblon-Alcantara-San Isidro",122.0527418,12.291929
+"Romblon","Alcantara","Tugdan","Romblon-Alcantara-Tugdan",122.0701771,12.32726987
+"Romblon","Cajidiocan","Cambajao","Romblon-Cajidiocan-Cambajao",122.6698726,12.36830402
+"Romblon","Cajidiocan","Poblacion","Romblon-Cajidiocan-Poblacion",122.6802011,12.37381595
+"Romblon","Calatrava","Pangulo","Romblon-Calatrava-Pangulo",122.0934035,12.61339663
+"Romblon","Ferrol","Poblacion","Romblon-Ferrol-Poblacion",121.9470951,12.33645541
+"Romblon","Looc","Limon Norte","Romblon-Looc-Limon Norte",122.0219201,12.32201885
+"Romblon","Looc","Pili","Romblon-Looc-Pili",122.0046355,12.30303364
+"Romblon","Looc","Poblacion","Romblon-Looc-Poblacion",122.0073706,12.2710913
+"Romblon","Magdiwang","Agutay","Romblon-Magdiwang-Agutay",122.4487772,12.46026612
+"Romblon","Magdiwang","Ipil","Romblon-Magdiwang-Ipil",122.4756195,12.47305662
+"Romblon","Magdiwang","Poblacion","Romblon-Magdiwang-Poblacion",122.5081788,12.49080999
+"Romblon","Odiongan","Dapawan","Romblon-Odiongan-Dapawan",121.994609,12.40032653
+"Romblon","Odiongan","Malilico","Romblon-Odiongan-Malilico",121.9727382,12.34528447
+"Romblon","Odiongan","Poctoy","Romblon-Odiongan-Poctoy",122.0022511,12.40867367
+"Romblon","Odiongan","Rizal","Romblon-Odiongan-Rizal",122.0305983,12.37200141
+"Romblon","Odiongan","Tabobo An","Romblon-Odiongan-Tabobo An",121.9924569,12.3661296
+"Romblon","Odiongan","Tulay","Romblon-Odiongan-Tulay",121.9923035,12.39008644
+"Romblon","Odiongan","Tumingad","Romblon-Odiongan-Tumingad",122.0429432,12.43718763
+"Romblon","San Agustin","Bachawan","Romblon-San Agustin-Bachawan",122.0905653,12.45776187
+"Romblon","San Agustin","Carmen","Romblon-San Agustin-Carmen",122.1122681,12.62074417
+"Romblon","San Agustin","Mahabang Baybay","Romblon-San Agustin-Mahabang Baybay",122.1503358,12.6389756
+"Romblon","San Agustin","Sugod","Romblon-San Agustin-Sugod",122.1301402,12.6392146
+"Romblon","San Andres","Linawan","Romblon-San Andres-Linawan",122.0246436,12.56138115
+"Romblon","San Andres","Matutuna","Romblon-San Andres-Matutuna",122.0378583,12.48543019
+"Romblon","San Fernando","Pili","Romblon-San Fernando-Pili",122.598893,12.32023022
+"Romblon","San Fernando","Taclobo","Romblon-San Fernando-Taclobo",122.5753738,12.36222725
+"Romblon","Santa Fe","Mat I","Romblon-Santa Fe-Mat I",121.9820688,12.182579
+"Romblon","Santa Maria","Concepcion Norte","Romblon-Santa Maria-Concepcion Norte",122.0897835,12.40097253
+"Romblon","Santa Maria","Concepcion Sur","Romblon-Santa Maria-Concepcion Sur",122.0769192,12.37637449
+"Romblon","Santa Maria","Paroyhog","Romblon-Santa Maria-Paroyhog",122.0897567,12.41809361
+"Samar","Calbayog City","Carmen","Samar-Calbayog City-Carmen",124.5906588,12.08000958
+"Samar","Villareal","Santo Niño","Samar-Villareal-Santo Niño",124.9650475,11.57939277
+"Sarangani","Alabel","Kawas","Sarangani-Alabel-Kawas",125.2879689,6.059679786
+"Sarangani","Alabel","Poblacion","Sarangani-Alabel-Poblacion",125.2834252,6.102644097
+"Sorsogon","Bulan","Managanaga","Sorsogon-Bulan-Managanaga",123.8762695,12.68832371
+"Sorsogon","Bulan","San Francisco","Sorsogon-Bulan-San Francisco",123.9172418,12.72021876
+"Sorsogon","Bulan","San Vicente","Sorsogon-Bulan-San Vicente",123.8800448,12.66232397
+"Sorsogon","Gubat","Cogon","Sorsogon-Gubat-Cogon",124.1278272,12.93495287
+"Sorsogon","Irosin","San Pedro","Sorsogon-Irosin-San Pedro",124.0246397,12.71286422
+"Sorsogon","Sorsogon City","Abuyog","Sorsogon-Sorsogon City-Abuyog",124.0475136,12.94481831
+"Sorsogon","Sorsogon City","Bibincahan","Sorsogon-Sorsogon City-Bibincahan",124.0083234,12.99677923
+"Sorsogon","Sorsogon City","Burabod","Sorsogon-Sorsogon City-Burabod",123.9980277,12.96984797
+"Sorsogon","Sorsogon City","Pangpang","Sorsogon-Sorsogon City-Pangpang",123.9781261,12.99857032
+"Sorsogon","Sorsogon City","San Isidro","Sorsogon-Sorsogon City-San Isidro",123.9086188,13.01775618
+"South Cotabato","Banga","San Jose","South Cotabato-Banga-San Jose",124.8125328,6.356136704
+"South Cotabato","General Santos City","Apopong","South Cotabato-General Santos City-Apopong",125.1151036,6.105967926
+"South Cotabato","General Santos City","Fatima","South Cotabato-General Santos City-Fatima",125.0877417,6.055786047
+"South Cotabato","Koronadal City","Zone Ii","South Cotabato-Koronadal City-Zone Ii",124.8586823,6.469932177
+"South Cotabato","Santo Nino","San Isidro","South Cotabato-Santo Nino-San Isidro",124.6897729,6.437213187
+"South Cotabato","Surallah","Centrala","South Cotabato-Surallah-Centrala",124.7571218,6.32871368
+"South Cotabato","Surallah","Dajay","South Cotabato-Surallah-Dajay",124.7232893,6.367987395
+"South Cotabato","Tantangan","Maibo","South Cotabato-Tantangan-Maibo",124.7687759,6.52250769
+"Southern Leyte","Maasin City","Maria Clara","Southern Leyte-Maasin City-Maria Clara",124.9017182,10.12618245
+"Sultan Kudarat","Isulan","Dansuli","Sultan Kudarat-Isulan-Dansuli",124.5904385,6.648118153
+"Sultan Kudarat","Isulan","Kalawag Iii","Sultan Kudarat-Isulan-Kalawag Iii",124.593792,6.622144536
+"Sultan Kudarat","Isulan","Laguilayan","Sultan Kudarat-Isulan-Laguilayan",124.3693249,6.639772677
+"Sultan Kudarat","Tacurong City","Calean","Sultan Kudarat-Tacurong City-Calean",124.6991251,6.644848902
+"Sultan Kudarat","Tacurong City","New Isabela","Sultan Kudarat-Tacurong City-New Isabela",124.6966536,6.6746101
+"Sultan Kudarat","Tacurong City","New Passi","Sultan Kudarat-Tacurong City-New Passi",124.7317654,6.665666486
+"Zambales","Olongapo City","Gordon Heights","Zambales-Olongapo City-Gordon Heights",120.2836553,14.88254684
+"Zambales","Subic","Calapandayan","Zambales-Subic-Calapandayan",120.2401187,14.86974464
+"Zamboanga Sibugay","Ipil","Pangi","Zamboanga Sibugay-Ipil-Pangi",122.6092794,7.784014133
+"Zamboanga Del Norte","Dipolog City","Dicayas","Zamboanga Del Norte-Dipolog City-Dicayas",123.3610934,8.594728438
+"Zamboanga Del Norte","Labason","Lopoc","Zamboanga Del Norte-Labason-Lopoc",122.5412451,8.064117493
+"Zamboanga Del Sur","Dumingag","Mahayahay","Zamboanga Del Sur-Dumingag-Mahayahay",123.3096752,8.160188056
+"Zamboanga Del Sur","Vincenzo A. Sagun","Cogon","Zamboanga Del Sur-Vincenzo A. Sagun-Cogon",123.1957159,7.538667404
+"Zamboanga Del Sur","Zamboanga City","Calarian","Zamboanga Del Sur-Zamboanga City-Calarian",122.0254115,6.924605212
+"Zamboanga Del Sur","Zamboanga City","Canelar","Zamboanga Del Sur-Zamboanga City-Canelar",122.0617346,6.922395327
+"Zamboanga Del Sur","Zamboanga City","Mercedes","Zamboanga Del Sur-Zamboanga City-Mercedes",122.151945,6.949517059
+"Zamboanga Del Sur","Zamboanga City","San Roque","Zamboanga Del Sur-Zamboanga City-San Roque",122.0433615,6.947657918

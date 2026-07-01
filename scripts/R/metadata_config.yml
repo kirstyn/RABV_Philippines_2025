@@ -1,0 +1,46 @@
+paths:
+  gis:
+    province_region_map: raw_data/gis_data/PHL_provinceTo_region_mapping.csv
+    centroids: raw_data/gis_data/PHL_all_centroids.csv
+    phl_region_simp: processed_data/gis_data/phl_region_simp.rds
+raw_epi:
+  essel: raw_data/gathered_epi_metadata/ph_redcap_2024.v1.csv
+  zhang: raw_data/gathered_epi_metadata/zhang2025/Supplementary Table 3.csv
+  workshop: raw_data/gathered_epi_metadata/2018_workshop/2018_sequenced_collated_epi.csv
+  vgtk: processed_data/processed_metadata/150725_metadata_coverage_90_country_Philippines_filtered.csv
+outputs:
+  gathered_metadata_dir: processed_data/processed_metadata/gathered_metadata/intermediate
+  final_dir: processed_data/processed_metadata/gathered_metadata/final
+  barangay_lookup: processed_data/gis_data/barangay_municipality_province_lookup_from_centroids.csv
+manual_corrections:
+  location: processed_data/processed_metadata/LocationManualCorrections_05Jan26.csv
+  barangay_template: processed_data/gis_data/barangay_aliases_template.csv
+  barangay_aliases: processed_data/gis_data/latest_barangay_aliases.csv
+google_sheets:
+  speedier: https://docs.google.com/spreadsheets/d/1o9Ykf__3YTs33tqczZahjwmcnOEve90uw-AkduzDWXU/edit?gid=469362849#gid=469362849
+  raddl: https://docs.google.com/spreadsheets/d/1h9fdNvgfcmA02QDT3M9drNqsC2Zr9RlCYnklGqhiR4o/edit?usp=sharing
+scripts:
+  metadata_functions: scripts/R/metadata_functions.R
+parameters:
+  date_orders:
+  - d-b-y
+  - d b Y
+  - d-b-Y
+  - mdy
+  - ymd
+  - 'Y'
+stringdist:
+  region_max: 6.0
+  adm_max: 2.0
+gathered_filename_pattern: gathered_metadata_n.*_raddl_and_manual_Corrected.*\.csv
+filenames:
+  stage1:
+    file_prefix: _gathered_metadata_n
+    output2: _raddlCorrected.csv
+    output3: _raddl_and_manual_Corrected.csv
+  stage2:
+    stdgeo_suffix: _stdGeo.csv 
+  stage3:
+    std_bgy_1_suffix: _stdBgy_1.csv
+  stage4:
+    std_bgy_2_suffix: _stdBgy_2.csv

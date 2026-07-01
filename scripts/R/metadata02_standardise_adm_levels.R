@@ -3,151 +3,46 @@ library(dplyr)
 library(stringdist)
 library(stringr)
 library(tidyr)
+library(sf)
+
+cfg <- yaml::read_yaml("scripts/R/metadata_config.yml")
+source(cfg$scripts$metadata_functions)
 
 # Input data files
 # Province to region mapping data:
-map_province=read.csv("raw_data/gis_data/PHL_provinceTo_region_mapping.csv")
-# Gathered metadata file to add geo standardisations to
-input_file="processed_data/processed_metadata/gathered_metadata/final/13Jan26_gathered_metadata_n811_raddl_and_manual_Corrected.csv"
-data_all=read.csv(input_file)
-
+map_province=read.csv(cfg$paths$gis$province_region_map)
 
 # Pull in adm centroids (generated prev by speedier, with adm1 added by kb) and use as reference table
-adm <- read.csv("raw_data/gis_data/PHL_all_centroids.csv")
-head(adm)
+adm <- read.csv(cfg$paths$gis$centroids)
+
+# region data
+phl_region_simp <- readRDS("processed_data/gis_data/phl_region_simp.rds")
+
+
+# Gathered metadata file to add geo standardisations to
+folder <- cfg$outputs$final_dir
+files <- list.files(folder, pattern = "gathered_metadata_.*_raddl_and_manual_Corrected*\\.csv$", full.names = TRUE)
+# Extract date portion (first 6 characters like 21Jan26)
+file_dates <- sub(".*?(\\d{2}[A-Za-z]{3}\\d{2}).*", "\\1", basename(files))
+# Convert to actual date
+file_dates <- as.Date(file_dates, format = "%d%b%y")
+# Choose latest
+latest_file <- files[which.max(file_dates)]
+
+#input_file="processed_data/processed_metadata/gathered_metadata/final/21Jan26_gathered_metadata_n811_raddl_and_manual_Corrected.csv"
+
+data_all=read.csv(latest_file)
+
+# remove double white spaces in data
+data_all <- data_all %>%
+  mutate(across(where(is.character), clean_ws))
+map_province <- map_province %>%
+  mutate(across(where(is.character), clean_ws))
+adm <- adm %>%
+  mutate(across(where(is.character), clean_ws))
 
 # Notes: barangays are named "village" in centroid file, municipality and village entries are hierarchical (contain province-municipality-village)
 
-## Function to standardise Region information. Considers the different names used like Region I and Illocus. 
-
-# improved standardise_region: handles "Central Luzon (III)", "Region III", "III (Central Luzon)", etc.
-standardise_region <- function(region_col, adm, max_dist = 6) {
-  library(stringr)
-  library(stringdist)
-  
-  adm_regions <- adm %>%
-    filter(Type == "Region") %>%
-    mutate(Loc_ID = str_squish(Loc_ID)) %>%
-    pull(Loc_ID)
-  adm_regions_lower <- tolower(adm_regions)
-  
-  special_cases <- c(
-    "mimiropa" = "Mimaropa Region",
-    "mimaropa" = "Mimaropa Region",
-    "ncr" = "National Capital Region (NCR)",
-    "car" = "Cordillera Administrative Region (CAR)",
-    "barmm" = "Bangsamoro Autonomous Region In Muslim Mindanao (BARMM)"
-  )
-  
-  extract_roman <- function(s) {
-    s2 <- gsub("[\\(\\)\\.]"," ", s) %>% str_squish()
-    m <- str_match(s2, "\\b([IVXLCDM]+(?:-[A-Z])?)\\b")
-    if (!is.na(m[1,2])) return(m[1,2]) else return(NA_character_)
-  }
-  
-  sapply(region_col, function(x) {
-    if (is.na(x) || x == "") return(NA_character_)
-    x_clean <- str_squish(as.character(x))
-    x_lower <- tolower(x_clean)
-    
-    # special cases
-    if (x_lower %in% names(special_cases)) return(special_cases[[x_lower]])
-    
-    # exact match
-    idx_exact <- which(adm_regions_lower == x_lower)
-    if (length(idx_exact) > 0) return(adm_regions[idx_exact[1]])
-    
-    # --- improved Roman numeral logic ---
-    roman_token <- extract_roman(x_clean)
-    if (!is.na(roman_token)) {
-      idx_roman <- which(
-        str_detect(tolower(adm_regions), paste0("\\(", tolower(roman_token), "\\)")) |
-          str_detect(tolower(adm_regions), paste0("\\bregion\\s+", tolower(roman_token), "\\b"))
-      )
-      if (length(idx_roman) > 0) return(adm_regions[idx_roman[1]])
-    }
-    
-    # partial substring matches (non-roman)
-    idx_partial <- which(
-      str_detect(adm_regions_lower, fixed(x_lower)) |
-        str_detect(x_lower, fixed(adm_regions_lower))
-    )
-    if (length(idx_partial) > 0) return(adm_regions[idx_partial[1]])
-    
-    # fuzzy fallback (skip if string has Roman numeral — prevents Bicol(V)→II)
-    if (is.na(roman_token)) {
-      dists <- stringdist(tolower(x_clean), adm_regions_lower, method = "lv")
-      best_idx <- which.min(dists)
-      if (!is.infinite(dists[best_idx]) && dists[best_idx] <= max_dist)
-        return(adm_regions[best_idx])
-    }
-    
-    # remove roman token and retry partial
-    if (!is.na(roman_token)) {
-      no_roman <- gsub(roman_token, "", x_clean, ignore.case = TRUE)
-      no_roman <- gsub("[\\(\\)\\-]", " ", no_roman) %>% str_squish()
-      idx_partial2 <- which(
-        str_detect(adm_regions_lower, fixed(tolower(no_roman))) |
-          str_detect(tolower(no_roman), fixed(adm_regions_lower))
-      )
-      if (length(idx_partial2) > 0) return(adm_regions[idx_partial2[1]])
-    }
-    
-    return(x_clean)
-  }, USE.NAMES = FALSE)
-}
-# function for the other adm levels, which have hierarchical structure
-
-hierarchical_standardise_adm_simple <- function(df, adm, max_dist = 2) {
-  
-  df_std <- df
-  
-  # --- Province ---
-  df_std$Province_std <- sapply(seq_len(nrow(df_std)), function(i) {
-    prov <- df_std$Province[i]
-    if (is.na(prov) || prov == "") return(NA)
-    
-    candidates <- adm %>% 
-      filter(Type == "Province") %>% 
-      pull(Loc_ID)
-    
-    candidates[which.min(stringdist(tolower(prov), tolower(candidates), method = "lv"))]
-  })
-  
-  # --- Municipality (FIXED) ---
-  df_std$Municipality_std <- sapply(seq_len(nrow(df_std)), function(i) {
-    prov_std <- df_std$Province_std[i]
-    mun      <- df_std$Municipality[i]
-    
-    if (is.na(mun) || mun == "") return(NA)
-    if (is.na(prov_std)) return(NA)
-    
-    candidates <- adm %>%
-      filter(
-        Type == "Municipality",
-        str_detect(Loc_ID, fixed(prov_std, ignore_case = TRUE))
-      ) %>%
-      mutate(
-        Municipality_only = str_trim(
-          str_remove(Loc_ID, paste0("^", prov_std, "\\s*-\\s*"))
-        )
-      )
-    
-    if (nrow(candidates) == 0) return(NA)
-    
-    best <- candidates$Municipality_only[
-      which.min(stringdist(
-        tolower(mun),
-        tolower(candidates$Municipality_only),
-        method = "lv"
-      ))
-    ]
-    
-    paste(prov_std, best, sep = "-")
-  })
-  
-  return(df_std)
-}
 
 # First, make corrections related to Metro Manila/NCR
 # Technically metro manila has no provinces, but keeping Metropolitan Manila as province label 
@@ -200,6 +95,11 @@ data_all <- data_all %>%
       str_trim(str_to_lower(Municipality)) == "caloocan city" ~ "Kalookan City",
       str_trim(str_to_lower(Municipality)) == "taguig city" ~ "Taguig",
       str_trim(str_to_lower(Municipality)) == "lucena" ~ "Lucena City",
+      str_trim(str_to_lower(Municipality)) == "binan" ~ "Biñan",
+      str_trim(str_to_lower(Municipality)) == "ligao" ~ "Ligao City",
+      str_trim(str_to_lower(Municipality)) == "calamba" ~ "Calamba City",
+      str_trim(str_to_lower(Municipality)) == "tayabas" ~ "Tayabas City",
+      str_trim(str_to_lower(Municipality)) == "lipa" ~ "Lipa City",
       str_trim(str_to_lower(Municipality)) == "unknown" ~ NA_character_,
       TRUE ~ Municipality
     ),
@@ -220,7 +120,6 @@ data_all <- data_all %>%
       missing = Province
     )
   )
-
 
 # Identify rows to update: 
 rows_to_update <- which(is.na(data_all$Region))
@@ -243,7 +142,6 @@ unique(remaining_unmatched)
 
 
 # Apply functions
-data_all$Region
 data_all$Region_std <- standardise_region(data_all$Region, adm)
 table(is.na(data_all$Region_std))  # check unmatched
 # 3. Extract unmatched rows
@@ -287,7 +185,7 @@ data_std <- data_std %>%
 
 length(unique(data_std$Region_std))
 
-# ---- Assign Major Island Group (Adjusted for your Region_std entries) ----
+# ---- Assign Major Island Group  ----
 data_std <- data_std %>%
   mutate(
     Major_Island = case_when(
@@ -296,9 +194,7 @@ data_std <- data_std %>%
         "Region II (Cagayan Valley)",
         "Region III (Central Luzon)",
         "Region IV-A (Calabarzon)",
-        "Calabarzon (IV-A)",
         "Mimaropa Region",
-        "Southwestern Tagalog Region",
         "National Capital Region (NCR)",
         "Cordillera Administrative Region (CAR)",
         "Region V (Bicol Region)"
@@ -326,13 +222,13 @@ data_std <- data_std %>%
 # Inspect
 head(data_std[, grep("Province|Municipality", names(data_std))])
 
-phl_region_simp <- readRDS("processed_data/gis_data/phl_region_simp.rds")
+# Add an abbreviated region name to the dataframe- useful for plots
 region_lookup <- phl_region_simp %>%
   st_drop_geometry() %>%
   distinct(ADM1_EN) %>%
   mutate(
     Region_short = str_extract(ADM1_EN, "\\((.*?)\\)") %>% str_remove_all("[()]"),
-    Region_short = ifelse(is.na(Region_short),
+    Region_short = ifelse(is.na(Region_short),  
                           case_when(
                             ADM1_EN == "Mimaropa Region" ~ "Mimaropa",
                             TRUE ~ gsub(" Region", "", ADM1_EN)
@@ -346,4 +242,11 @@ data_std<- data_std %>%
 
 ## write the standardised data to file. 
 ## Note this is just a stepping stone code, will still need manually checked and enhanced
-write.csv(data_std, paste0(gsub(".csv","",input_file),"_stdGeo.csv"), row.names=F)
+
+out_file_stage2 <- file.path(
+  cfg$outputs$final_dir,
+  paste0(tools::file_path_sans_ext(basename(latest_file)),
+         cfg$filenames$stage2$stdgeo_suffix)
+)
+
+write.csv(data_std, out_file_stage2, row.names = FALSE)

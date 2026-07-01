@@ -65,3 +65,6 @@ analysis/MADDOG/*/Report/report_files
 
 # Ignore redcap folder
 redcap
+
+# Ignore large tree files 
+*.trees
