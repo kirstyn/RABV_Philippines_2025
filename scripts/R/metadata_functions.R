@@ -166,55 +166,217 @@ standardise_region <- function(region_col, adm, max_dist = 6) {
 }
 
 
-# function for the other adm levels, which have hierarchical structure
+# ----------------------------------------------------------
+# Helper function: clean NCR municipality names
+# ----------------------------------------------------------
+
+clean_ncr_municipality_name <- function(x) {
+  
+  x <- clean_municipality_name(x)
+  
+  if (is.na(x) || x == "") {
+    return(NA_character_)
+  }
+  
+  # NCR municipalities are cities, except Pateros
+  if (!str_detect(tolower(x), " city$") &&
+      tolower(x) != "pateros") {
+    x <- paste(x, "City")
+  }
+  
+  x
+}
+
+
+# ----------------------------------------------------------
+# Hierarchical ADM standardisation
+# ----------------------------------------------------------
 
 hierarchical_standardise_adm_simple <- function(df, adm, max_dist = 2) {
   
   df_std <- df
   
-  # --- Province ---
-  df_std$Province_std <- sapply(seq_len(nrow(df_std)), function(i) {
-    prov <- df_std$Province[i]
-    if (is.na(prov) || prov == "") return(NA)
-    
-    candidates <- adm %>% 
-      filter(Type == "Province") %>% 
-      pull(Loc_ID)
-    
-    candidates[which.min(stringdist(tolower(prov), tolower(candidates), method = "lv"))]
-  })
+  # Generic NCR aliases
+  ncr_generic_pattern <- regex(
+    "^(Metropolitan Manila|Metro Manila|National Capital Region( \\(NCR\\))?|NCR)$",
+    ignore_case = TRUE
+  )
   
-  # --- Municipality (FIXED) ---
-  df_std$Municipality_std <- sapply(seq_len(nrow(df_std)), function(i) {
-    prov_std <- df_std$Province_std[i]
-    mun      <- df_std$Municipality[i]
+  # ----------------------------------------------------------
+  # Identify NCR records
+  # ----------------------------------------------------------
+  
+  is_ncr_record <- function(i) {
     
-    if (is.na(mun) || mun == "") return(NA)
-    if (is.na(prov_std)) return(NA)
+    if ("Is_NCR" %in% names(df_std) &&
+        isTRUE(df_std$Is_NCR[i])) {
+      return(TRUE)
+    }
     
+    region <- if ("Region" %in% names(df_std)) {
+      as.character(df_std$Region[i])
+    } else {
+      NA_character_
+    }
+    
+    province <- as.character(df_std$Province[i])
+    
+    (!is.na(region) &&
+        str_detect(region, ncr_generic_pattern)) ||
+      
+      (!is.na(province) &&
+         str_detect(
+           province,
+           regex(
+             "^Metropolitan Manila .* District$",
+             ignore_case = TRUE
+           )
+         )) ||
+      
+      (!is.na(province) &&
+         str_detect(province, ncr_generic_pattern))
+  }
+  
+  
+  # ----------------------------------------------------------
+  # Province standardisation
+  # ----------------------------------------------------------
+  
+  province_candidates <- adm %>%
+    filter(Type == "Province") %>%
+    pull(Loc_ID) %>%
+    unique()
+  
+  df_std$Province_std <- vapply(seq_len(nrow(df_std)), function(i) {
+    
+    prov <- as.character(df_std$Province[i])
+    
+    # Missing province: retain generic NCR if applicable
+    if (is.na(prov) || trimws(prov) == "") {
+      
+      if (is_ncr_record(i)) {
+        return("Metropolitan Manila")
+      }
+      
+      return(NA_character_)
+    }
+    
+    prov <- trimws(prov)
+    
+    # Never fuzzy-match generic NCR to another province
+    if (str_detect(prov, ncr_generic_pattern)) {
+      return("Metropolitan Manila")
+    }
+    
+    if (length(province_candidates) == 0) {
+      return(NA_character_)
+    }
+    
+    distances <- stringdist(
+      tolower(prov),
+      tolower(province_candidates),
+      method = "lv"
+    )
+    
+    best_index <- which.min(distances)
+    
+    if (distances[best_index] > max_dist) {
+      return(NA_character_)
+    }
+    
+    province_candidates[best_index]
+    
+  }, character(1))
+  
+  
+  # ----------------------------------------------------------
+  # Municipality standardisation
+  # ----------------------------------------------------------
+  
+  df_std$Municipality_std <- vapply(seq_len(nrow(df_std)), function(i) {
+    
+    prov <- as.character(df_std$Province[i])
+    prov_std <- as.character(df_std$Province_std[i])
+    mun <- as.character(df_std$Municipality[i])
+    
+    if (is.na(mun) || trimws(mun) == "") {
+      return(NA_character_)
+    }
+    
+    if (is.na(prov_std) || prov_std == "") {
+      return(NA_character_)
+    }
+    
+    # Clean input municipality name
+    mun_clean <- if (is_ncr_record(i)) {
+      clean_ncr_municipality_name(mun)
+    } else {
+      clean_municipality_name(mun)
+    }
+    
+    # Do not guess an NCR district if only generic NCR
+    # information is available
+    if (
+      is_ncr_record(i) &&
+      (
+        is.na(prov) ||
+        trimws(prov) == "" ||
+        str_detect(prov, ncr_generic_pattern)
+      )
+    ) {
+      return(NA_character_)
+    }
+    
+    # Find municipalities within the assigned province/district
     candidates <- adm %>%
       filter(
         Type == "Municipality",
-        str_detect(Loc_ID, fixed(prov_std, ignore_case = TRUE))
+        startsWith(
+          tolower(Loc_ID),
+          paste0(tolower(prov_std), "-")
+        )
       ) %>%
       mutate(
-        Municipality_only = str_trim(
-          str_remove(Loc_ID, paste0("^", prov_std, "\\s*-\\s*"))
-        )
+        Municipality_only = substring(
+          Loc_ID,
+          nchar(prov_std) + 2
+        ),
+        Municipality_only = if (is_ncr_record(i)) {
+          vapply(
+            Municipality_only,
+            clean_ncr_municipality_name,
+            character(1)
+          )
+        } else {
+          vapply(
+            Municipality_only,
+            clean_municipality_name,
+            character(1)
+          )
+        }
       )
     
-    if (nrow(candidates) == 0) return(NA)
+    if (nrow(candidates) == 0) {
+      return(NA_character_)
+    }
     
-    best <- candidates$Municipality_only[
-      which.min(stringdist(
-        tolower(mun),
-        tolower(candidates$Municipality_only),
-        method = "lv"
-      ))
-    ]
+    # Match against cleaned municipality names
+    distances <- stringdist(
+      tolower(mun_clean),
+      tolower(candidates$Municipality_only),
+      method = "lv"
+    )
     
-    paste(prov_std, best, sep = "-")
-  })
+    best_index <- which.min(distances)
+    
+    if (distances[best_index] > max_dist) {
+      return(NA_character_)
+    }
+    
+    # Return canonical centroid Loc_ID
+    candidates$Loc_ID[best_index]
+    
+  }, character(1))
   
   return(df_std)
 }

@@ -11,6 +11,7 @@ library(readr)
 shp <- st_read("~/GitHub/speedier-analysis/gis_data/PHL/PHL_adm1.shp")
 shp <- st_read("raw_data/gis_data/phl_adm_psa_namria_20231106_shp/phl_admbnda_adm2_psa_namria_20231106.shp")
 shp <- st_read("raw_data/gis_data/phl_adm_psa_namria_20231106_shp/phl_admbnda_adm1_psa_namria_20231106.shp")
+shp <- st_read("raw_data/gis_data/humdata/phl_admin_boundaries.shp/phl_admin1.shp")
 
 # Basic plot
 plot(shp)

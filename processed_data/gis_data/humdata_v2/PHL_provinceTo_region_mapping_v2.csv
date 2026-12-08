@@ -1,0 +1,89 @@
+Province,Province_Code,Region,Region_Code
+Ilocos Norte,PH01028,Region I (Ilocos Region),PH01
+Ilocos Sur,PH01029,Region I (Ilocos Region),PH01
+La Union,PH01033,Region I (Ilocos Region),PH01
+Pangasinan,PH01055,Region I (Ilocos Region),PH01
+Batanes,PH02009,Region II (Cagayan Valley),PH02
+Cagayan,PH02015,Region II (Cagayan Valley),PH02
+Isabela,PH02031,Region II (Cagayan Valley),PH02
+Nueva Vizcaya,PH02050,Region II (Cagayan Valley),PH02
+Quirino,PH02057,Region II (Cagayan Valley),PH02
+Bataan,PH03008,Region III (Central Luzon),PH03
+Bulacan,PH03014,Region III (Central Luzon),PH03
+Nueva Ecija,PH03049,Region III (Central Luzon),PH03
+Pampanga,PH03054,Region III (Central Luzon),PH03
+Tarlac,PH03069,Region III (Central Luzon),PH03
+Zambales,PH03071,Region III (Central Luzon),PH03
+Aurora,PH03077,Region III (Central Luzon),PH03
+Batangas,PH04010,Region IV-A (Calabarzon),PH04
+Cavite,PH04021,Region IV-A (Calabarzon),PH04
+Laguna,PH04034,Region IV-A (Calabarzon),PH04
+Quezon,PH04056,Region IV-A (Calabarzon),PH04
+Rizal,PH04058,Region IV-A (Calabarzon),PH04
+Albay,PH05005,Region V (Bicol Region),PH05
+Camarines Norte,PH05016,Region V (Bicol Region),PH05
+Camarines Sur,PH05017,Region V (Bicol Region),PH05
+Catanduanes,PH05020,Region V (Bicol Region),PH05
+Masbate,PH05041,Region V (Bicol Region),PH05
+Sorsogon,PH05062,Region V (Bicol Region),PH05
+Aklan,PH06004,Region VI (Western Visayas),PH06
+Antique,PH06006,Region VI (Western Visayas),PH06
+Capiz,PH06019,Region VI (Western Visayas),PH06
+Iloilo,PH06030,Region VI (Western Visayas),PH06
+Negros Occidental,PH06045,Region VI (Western Visayas),PH06
+Guimaras,PH06079,Region VI (Western Visayas),PH06
+Bohol,PH07012,Region VII (Central Visayas),PH07
+Cebu,PH07022,Region VII (Central Visayas),PH07
+Negros Oriental,PH07046,Region VII (Central Visayas),PH07
+Siquijor,PH07061,Region VII (Central Visayas),PH07
+Eastern Samar,PH08026,Region VIII (Eastern Visayas),PH08
+Leyte,PH08037,Region VIII (Eastern Visayas),PH08
+Northern Samar,PH08048,Region VIII (Eastern Visayas),PH08
+Samar (Western Samar),PH08060,Region VIII (Eastern Visayas),PH08
+Southern Leyte,PH08064,Region VIII (Eastern Visayas),PH08
+Biliran,PH08078,Region VIII (Eastern Visayas),PH08
+Zamboanga del Norte,PH09072,Region IX (Zamboanga Peninsula),PH09
+Zamboanga del Sur,PH09073,Region IX (Zamboanga Peninsula),PH09
+Zamboanga Sibugay,PH09083,Region IX (Zamboanga Peninsula),PH09
+City of Isabela (not a province),PH09097,Region IX (Zamboanga Peninsula),PH09
+Bukidnon,PH10013,Region X (Northern Mindanao),PH10
+Camiguin,PH10018,Region X (Northern Mindanao),PH10
+Lanao del Norte,PH10035,Region X (Northern Mindanao),PH10
+Misamis Occidental,PH10042,Region X (Northern Mindanao),PH10
+Misamis Oriental,PH10043,Region X (Northern Mindanao),PH10
+Davao del Norte,PH11023,Region XI (Davao Region),PH11
+Davao del Sur,PH11024,Region XI (Davao Region),PH11
+Davao Oriental,PH11025,Region XI (Davao Region),PH11
+Davao de Oro (Compostela Valley),PH11082,Region XI (Davao Region),PH11
+Davao Occidental,PH11086,Region XI (Davao Region),PH11
+Cotabato (North Cotabato),PH12047,Region XII (Soccsksargen),PH12
+South Cotabato,PH12063,Region XII (Soccsksargen),PH12
+Sultan Kudarat,PH12065,Region XII (Soccsksargen),PH12
+Sarangani,PH12080,Region XII (Soccsksargen),PH12
+Metropolitan Manila First District,PH13039,National Capital Region (NCR),PH13
+Metropolitan Manila Second District,PH13074,National Capital Region (NCR),PH13
+Metropolitan Manila Third District,PH13075,National Capital Region (NCR),PH13
+Metropolitan Manila Fourth District,PH13076,National Capital Region (NCR),PH13
+Abra,PH14001,Cordillera Administrative Region (CAR),PH14
+Benguet,PH14011,Cordillera Administrative Region (CAR),PH14
+Ifugao,PH14027,Cordillera Administrative Region (CAR),PH14
+Kalinga,PH14032,Cordillera Administrative Region (CAR),PH14
+Mountain Province,PH14044,Cordillera Administrative Region (CAR),PH14
+Apayao,PH14081,Cordillera Administrative Region (CAR),PH14
+Agusan del Norte,PH16002,Region XIII (Caraga),PH16
+Agusan del Sur,PH16003,Region XIII (Caraga),PH16
+Surigao del Norte,PH16067,Region XIII (Caraga),PH16
+Surigao del Sur,PH16068,Region XIII (Caraga),PH16
+Dinagat Islands,PH16085,Region XIII (Caraga),PH16
+Marinduque,PH17040,Mimaropa Region,PH17
+Occidental Mindoro,PH17051,Mimaropa Region,PH17
+Oriental Mindoro,PH17052,Mimaropa Region,PH17
+Palawan,PH17053,Mimaropa Region,PH17
+Romblon,PH17059,Mimaropa Region,PH17
+Basilan,PH19007,Bangsamoro Autonomous Region In Muslim Mindanao (BARMM),PH19
+Lanao del Sur,PH19036,Bangsamoro Autonomous Region In Muslim Mindanao (BARMM),PH19
+Sulu,PH19066,Bangsamoro Autonomous Region In Muslim Mindanao (BARMM),PH19
+Tawi-Tawi,PH19070,Bangsamoro Autonomous Region In Muslim Mindanao (BARMM),PH19
+Maguindanao del Norte,PH19087,Bangsamoro Autonomous Region In Muslim Mindanao (BARMM),PH19
+Maguindanao del Sur,PH19088,Bangsamoro Autonomous Region In Muslim Mindanao (BARMM),PH19
+Special Geographic Area,PH19099,Bangsamoro Autonomous Region In Muslim Mindanao (BARMM),PH19

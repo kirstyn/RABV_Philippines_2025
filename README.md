@@ -9,11 +9,19 @@ Alignment manually edited to remove 3bp gap 11665-10667 created by one sequence 
 - pull together ncbi, bea and redcap data and filter to remove duplicates
 - merge the redcap ready data for Bea so forms are combined
 
+# Getting data
+## redcap data
+Run the script scripts/R/redcap/redcap-download_best_sequence.R   
+
+## rabv-gdb data
+Download all sequences from Asian SEA4 subclade with at least 90% genome coverage. Also check that there are no Philippines sequences from other clades. 
 
 # Preparing data
+## Filter the rabv-gdb data to remove duplicates that are already in redcap data
+Run the script scripts/R/redcap/redcap-redcap-matchncbidata.R
 
-cat raw_data/redcap_sequences_and_metadata/redcap_download_20250917_1441/*fasta raw_data/vgtk_ncbi_data/150725_metadata_coverage_90_country_Philippines_sequences.fa >processed_data/processed_sequences/gathered_sequences/170925_all_phl_sequences.fasta
-
+## Add the redcap sequences to the backbone alignment from rabv-gdb
+ mafft --add raw_data/redcap_sequences_and_metadata/20261207_0907_redcap_sequences.fasta processed_data/processed_sequences/20261207_filtered_ncbi_alignment_trimmed.fasta > processed_data/processed_sequences/20261207_updated_alignment.fasta
 
 # Preparing metadata   
 This workflow gathers and standardises metadata from multiple sources into a unified dataset.

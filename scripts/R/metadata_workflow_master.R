@@ -1,14 +1,11 @@
 # master_workflow.R
 library(yaml)
 
-cfg <- yaml::read_yaml("config.yml")
+cfg <- yaml::read_yaml("scripts/R/metadata_config.yml")
 
-source("01_standardise_regions.R")
-source("02_barangay_match_stage1.R")
-source("03_stage2_aliases.R")
-# source("04_other_script.R")  # if needed
+source("scripts/R/data_prep/metadata01_gather-epi-metadata.R")
+source("scripts/R/data_prep/metadata02_standardise_adm_levels.R")
+source("scripts/R/data_prep/metadata03_standardise_barangay_levels_stage1.R")
+source("scripts/R/data_prep/metadata04_standardise_barangay_levels_stage2.R")  # if needed
 
 cat("Pipeline complete.\n")
-cat("Stage 1 output:", cfg$paths$stage1, "\n")
-cat("Stage 2 output:", cfg$paths$stage2, "\n")
-cat("Stage 3 output:", cfg$paths$stage3, "\n")

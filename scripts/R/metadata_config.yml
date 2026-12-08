@@ -1,13 +1,16 @@
 paths:
   gis:
-    province_region_map: raw_data/gis_data/PHL_provinceTo_region_mapping.csv
-    centroids: raw_data/gis_data/PHL_all_centroids.csv
+    # province_region_map: raw_data/gis_data/PHL_provinceTo_region_mapping.csv
+    # centroids: raw_data/gis_data/PHL_all_centroids.csv
     phl_region_simp: processed_data/gis_data/phl_region_simp.rds
+    centroids: raw_data/gis_data/PHL_all_centroids_v2_compatible.csv
+    province_region_map: raw_data/gis_data/PHL_provinceTo_region_mapping_v2_compatible.csv
 raw_epi:
   essel: raw_data/gathered_epi_metadata/ph_redcap_2024.v1.csv
   zhang: raw_data/gathered_epi_metadata/zhang2025/Supplementary Table 3.csv
   workshop: raw_data/gathered_epi_metadata/2018_workshop/2018_sequenced_collated_epi.csv
-  vgtk: processed_data/processed_metadata/150725_metadata_coverage_90_country_Philippines_filtered.csv
+  vgtk: processed_data/processed_metadata/20261207_filtered_ncbi.csv
+  # vgtk: September2026/20260923_filtered_ncbi.csv
 outputs:
   gathered_metadata_dir: processed_data/processed_metadata/gathered_metadata/intermediate
   final_dir: processed_data/processed_metadata/gathered_metadata/final
