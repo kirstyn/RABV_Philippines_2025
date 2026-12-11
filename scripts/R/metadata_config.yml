@@ -20,7 +20,7 @@ manual_corrections:
   barangay_template: processed_data/gis_data/barangay_aliases_template.csv
   barangay_aliases: processed_data/gis_data/latest_barangay_aliases.csv
 google_sheets:
-  speedier: https://docs.google.com/spreadsheets/d/1o9Ykf__3YTs33tqczZahjwmcnOEve90uw-AkduzDWXU/edit?gid=469362849#gid=469362849
+  speedier: https://docs.google.com/spreadsheets/d/1o9Ykf__3YTs33tqczZahjwmcnOEve90uw-AkduzDWXU/edit?usp=sharing
   raddl: https://docs.google.com/spreadsheets/d/1h9fdNvgfcmA02QDT3M9drNqsC2Zr9RlCYnklGqhiR4o/edit?usp=sharing
 scripts:
   metadata_functions: scripts/R/metadata_functions.R

@@ -1,0 +1,1940 @@
+
+---
+title: "Rabies genomic context report"
+subtitle: "Philippines: query sequences placed in phylogenetic context"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    self_contained: true
+    toc: true
+    toc_float: true
+    theme: cosmo
+
+params:
+  tree_file: "processed_data/processed_sequences/20261209_updated_alignment_wOutgroups.ft.tre"
+  metadata_file: "processed_data/processed_metadata/gathered_metadata/final/PHL_metadata_matchedToSeq_2026-12-09_n825.csv"
+  alignment_file: null
+  query_file: null
+  query_region: null
+  recent_days: 360
+  cluster_h: 0.001
+  n_up: 3
+  focus_region: "Mimaropa Region"
+  outgroup_pattern: "sea2"
+---
+
+<style>
+img { max-width: 100%; }
+.table-wrap { overflow-x: auto; }
+table { font-size: 0.85em; }
+.findings li { margin-bottom: 0.3em; }
+</style>
+
+```{r setup, include=FALSE}
+
+# -------------------------------------------------------------------------
+# Project paths and report output
+# -------------------------------------------------------------------------
+
+project_root <- path.expand("~/GitHub/RABV_Philippines_2025")
+
+if (!dir.exists(project_root)) {
+  stop("Project directory not found: ", project_root)
+}
+
+project_root <- normalizePath(
+  project_root,
+  winslash = "/",
+  mustWork = TRUE
+)
+
+# All relative input paths are resolved from the project root
+knitr::opts_knit$set(root.dir = project_root)
+
+# Report output directory
+report_dir <- file.path(
+  project_root,
+  "reports",
+  "rabies_genomic_context"
+)
+
+# Figures are saved alongside the HTML report
+fig_dir <- file.path(
+  report_dir,
+  "report_figures"
+)
+
+dir.create(
+  fig_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+if (!dir.exists(fig_dir)) {
+  stop("Could not create figure directory: ", fig_dir)
+}
+
+# Resolve input paths relative to the project root
+resolve_project_path <- function(path) {
+
+  if (is.null(path) || length(path) == 0 || is.na(path)) {
+    return(NULL)
+  }
+
+  if (grepl("^(/|~)", path)) {
+    return(path.expand(path))
+  }
+
+  file.path(project_root, path)
+}
+
+tree_file <- resolve_project_path(params$tree_file)
+metadata_file <- resolve_project_path(params$metadata_file)
+alignment_file <- resolve_project_path(params$alignment_file)
+query_file <- resolve_project_path(params$query_file)
+
+# Check required input files
+if (!file.exists(tree_file)) {
+  stop("Tree file not found: ", tree_file)
+}
+
+if (!file.exists(metadata_file)) {
+  stop("Metadata file not found: ", metadata_file)
+}
+
+if (!is.null(alignment_file) && !file.exists(alignment_file)) {
+  warning("Alignment file not found. SNP plots will be omitted: ", alignment_file)
+  alignment_file <- NULL
+}
+
+if (!is.null(query_file) && !file.exists(query_file)) {
+  stop("Query file not found: ", query_file)
+}
+
+# General knitr options
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE
+)
+
+options(knitr.kable.NA = "")
+
+# Packages
+library(tidyverse)
+library(ape)
+library(ggtree)
+library(ggnewscale)
+library(Polychrome)
+
+focus_region <- params$focus_region
+
+```
+
+```{r load}
+
+# ---- tree ----------------------------------------------------------------
+
+tree <- read.tree(tree_file)
+
+tree$tip.label <- trimws(
+  sub("__.*", "", tree$tip.label)
+)
+
+
+# ---- metadata ------------------------------------------------------------
+
+meta <- read_csv(
+  metadata_file,
+  show_col_types = FALSE
+)
+
+if (!"lineage" %in% names(meta)) {
+  stop(
+    "The metadata file does not contain a column called 'lineage'. ",
+    "Available columns are: ",
+    paste(names(meta), collapse = ", ")
+  )
+}
+
+required_columns <- c(
+  "seq_name",
+  "Case_no",
+  "Region_std",
+  "Province_std",
+  "Municipality_std",
+  "Barangay_std_stage2",
+  "Preferred_date",
+  "lineage"
+)
+
+missing_columns <- setdiff(required_columns, names(meta))
+
+if (length(missing_columns) > 0) {
+  stop(
+    "Missing required metadata columns: ",
+    paste(missing_columns, collapse = ", ")
+  )
+}
+
+meta <- meta %>%
+  mutate(
+    seq_name = trimws(seq_name),
+    lineage = na_if(str_trim(as.character(lineage)), ""),
+    lineage_plot = coalesce(lineage, "Unassigned"),
+    parsed_date = lubridate::dmy(Preferred_date),
+    tip_label = paste(
+      Case_no,
+      Municipality_std,
+      Barangay_std_stage2,
+      format(parsed_date, "%d %b %Y"),
+      sep = " | "
+    )
+  ) %>%
+  distinct(seq_name, .keep_all = TRUE) %>%
+  select(
+    seq_name,
+    Case_no,
+    Region_std,
+    Province_std,
+    Municipality_std,
+    Barangay_std_stage2,
+    lineage,
+    lineage_plot,
+    Preferred_date,
+    parsed_date,
+    tip_label
+  )
+
+
+# ---- tree / metadata match -----------------------------------------------
+
+in_meta <- tree$tip.label %in% meta$seq_name
+
+missing_metadata <- tibble(
+  seq_name = tree$tip.label[!in_meta]
+)
+
+missing_tree <- meta %>%
+  filter(!seq_name %in% tree$tip.label) %>%
+  select(seq_name)
+
+
+# ---- root on outgroup, ladderise -----------------------------------------
+
+outgroup <- grep(
+  params$outgroup_pattern,
+  tree$tip.label,
+  ignore.case = TRUE,
+  value = TRUE
+)
+
+if (length(outgroup) == 0) {
+  stop(
+    "No tips match '",
+    params$outgroup_pattern,
+    "'."
+  )
+}
+
+outgroup_root <- if (is.monophyletic(tree, outgroup)) {
+  outgroup
+} else {
+  outgroup[1]
+}
+
+tree_rooted <- tree %>%
+  root(
+    outgroup = outgroup_root,
+    resolve.root = TRUE
+  ) %>%
+  ladderize(right = FALSE)
+
+
+# ---- queries -------------------------------------------------------------
+
+if (!is.null(query_file)) {
+
+  q_requested <- read_lines(query_file) %>%
+    trimws() %>%
+    setdiff(c("", "seq_name"))
+
+  query_ids <- intersect(
+    q_requested,
+    tree_rooted$tip.label
+  )
+
+  query_desc <- sprintf(
+    "%d sequences listed in `%s`",
+    length(query_ids),
+    basename(query_file)
+  )
+
+  queries_not_in_tree <- setdiff(
+    q_requested,
+    tree_rooted$tip.label
+  )
+
+} else {
+
+  cutoff <- Sys.Date() - params$recent_days
+
+  q_meta <- meta %>%
+    filter(
+      !is.na(parsed_date),
+      parsed_date >= cutoff
+    )
+
+  if (!is.null(params$query_region)) {
+    q_meta <- q_meta %>%
+      filter(Region_std == params$query_region)
+  }
+
+  query_ids <- intersect(
+    q_meta$seq_name,
+    tree_rooted$tip.label
+  )
+
+  query_desc <- sprintf(
+    "sequences collected in the last %d days (since %s)%s",
+    params$recent_days,
+    format(cutoff, "%d %b %Y"),
+    if (!is.null(params$query_region)) {
+      paste0(", ", params$query_region, " only")
+    } else {
+      ""
+    }
+  )
+
+  queries_not_in_tree <- character()
+
+}
+
+if (length(query_ids) == 0) {
+  stop("No query sequences found in the tree.")
+}
+
+meta <- meta %>%
+  mutate(
+    is_query = seq_name %in% query_ids
+  )
+
+
+# ---- pairwise distances and nearest neighbours --------------------------
+
+D <- cophenetic.phylo(tree_rooted)
+
+Dn <- D
+
+diag(Dn) <- NA
+
+# Outgroups are never considered as nearest neighbours
+Dn[, outgroup] <- NA
+
+nn <- map_dfr(query_ids, function(q) {
+
+  d <- Dn[q, ]
+
+  j <- which.min(d)
+
+  tibble(
+    seq_name = q,
+    nn = if (length(j)) names(d)[j] else NA_character_,
+    nn_dist = if (length(j)) unname(d[j]) else NA_real_
+  )
+
+}) %>%
+  left_join(
+    meta %>%
+      select(
+        nn = seq_name,
+        nn_province = Province_std,
+        nn_date = parsed_date
+      ),
+    by = "nn"
+  )
+
+```
+
+```{r catchments}
+
+# ---- group queries, then define a catchment clade for each group ---------
+
+clusters <- if (length(query_ids) > 1) {
+
+  cutree(
+    hclust(
+      as.dist(D[query_ids, query_ids]),
+      method = "single"
+    ),
+    h = params$cluster_h
+  )
+
+} else {
+
+  setNames(1L, query_ids)
+
+}
+
+
+# ---- identify catchment nodes --------------------------------------------
+
+get_zoom_node <- function(tips, tree, n_up) {
+
+  node <- if (length(tips) == 1) {
+    match(tips, tree$tip.label)
+  } else {
+    getMRCA(tree, tips)
+  }
+
+  anc <- setdiff(
+    phangorn::Ancestors(tree, node, type = "all"),
+    Ntip(tree) + 1
+  )
+
+  # Never climb to the root
+  node <- if (length(anc) == 0) {
+    node
+  } else {
+    anc[min(n_up, length(anc))]
+  }
+
+  # If the selected node is a tip, move to its parent
+  if (node <= Ntip(tree)) {
+    node <- tree$edge[
+      match(node, tree$edge[, 2]),
+      1
+    ]
+  }
+
+  node
+}
+
+
+clade_tips <- function(node) {
+
+  if (node <= Ntip(tree_rooted)) {
+    return(node)
+  }
+
+  d <- phangorn::Descendants(
+    tree_rooted,
+    node,
+    type = "tips"
+  )
+
+  if (is.list(d)) {
+    d[[1]]
+  } else {
+    d
+  }
+}
+
+
+cluster_nodes <- map_dbl(
+  split(names(clusters), clusters),
+  get_zoom_node,
+  tree = tree_rooted,
+  n_up = params$n_up
+) %>%
+  as.integer()
+
+tipsets <- purrr::map(
+  cluster_nodes,
+  clade_tips
+)
+
+k <- length(tipsets)
+
+
+# ---- merge overlapping catchments ----------------------------------------
+
+comp <- if (k > 1) {
+
+  disjoint <- outer(
+    seq_len(k),
+    seq_len(k),
+    Vectorize(function(i, j) {
+      as.numeric(
+        length(intersect(tipsets[[i]], tipsets[[j]])) == 0
+      )
+    })
+  )
+
+  cutree(
+    hclust(
+      as.dist(disjoint),
+      method = "single"
+    ),
+    h = 0.5
+  )
+
+} else {
+  1L
+}
+
+
+catchments <- purrr::map(
+  split(seq_len(k), comp),
+  function(idx) {
+
+    big <- idx[
+      which.max(lengths(tipsets[idx]))
+    ]
+
+    tips <- tree_rooted$tip.label[
+      tipsets[[big]]
+    ]
+
+    list(
+      node = cluster_nodes[big],
+      tips = tips,
+      queries = intersect(query_ids, tips)
+    )
+
+  }
+)
+
+catchments <- catchments[
+  order(
+    -map_int(catchments, ~ length(.x$queries)),
+    -map_int(catchments, ~ length(.x$tips))
+  )
+]
+
+names(catchments) <- paste0(
+  "catchment_",
+  seq_along(catchments)
+)
+
+query_catchment <- imap_dfr(
+  catchments,
+  ~ tibble(
+    seq_name = .x$queries,
+    catchment = .y
+  )
+)
+
+```
+
+```{r palettes-helpers}
+
+# ---- colours: regions, plus provinces within the focus region ------------
+
+regions <- sort(
+  unique(na.omit(meta$Region_std))
+)
+
+set.seed(1)
+
+region_palette <- if (length(regions) > 5) {
+
+  createPalette(
+    length(regions),
+    seedcolors = c(
+      "#E41A1C",
+      "#377EB8",
+      "#4DAF4A",
+      "#984EA3",
+      "#FF7F00"
+    )
+  )
+
+} else {
+
+  scales::hue_pal()(length(regions))
+
+}
+
+names(region_palette) <- regions
+
+
+# ---- province colours within the focus region ----------------------------
+
+province_levels <- meta %>%
+  filter(
+    Region_std == focus_region,
+    !is.na(Province_std),
+    seq_name %in% tree_rooted$tip.label
+  ) %>%
+  pull(Province_std) %>%
+  unique() %>%
+  sort()
+
+province_palette <- setNames(
+  scales::viridis_pal()(
+    max(length(province_levels), 1)
+  )[seq_along(province_levels)],
+  province_levels
+)
+
+
+# ---- geographic tip colours ----------------------------------------------
+#
+# Used by geographic timelines.
+# - Provinces within the focus region use province_palette.
+# - Other regions use region_palette.
+# - Missing or unmatched locations are grey.
+#
+# This is deliberately separate from lineage_palette.
+
+tip_col <- function(Region_std, Province_std) {
+
+  region <- as.character(Region_std)
+  province <- as.character(Province_std)
+
+  # Default colour
+  cols <- rep("grey70", length(region))
+
+  # Sequences within the focus region:
+  # colour by province
+  in_focus <- !is.na(region) &
+    region == focus_region &
+    !is.na(province)
+
+  if (any(in_focus)) {
+
+    matched <- province[in_focus] %in% names(province_palette)
+
+    focus_cols <- rep("grey70", sum(in_focus))
+
+    focus_cols[matched] <- unname(
+      province_palette[
+        province[in_focus][matched]
+      ]
+    )
+
+    cols[in_focus] <- focus_cols
+  }
+
+  # Sequences outside the focus region:
+  # colour by region
+  outside_focus <- !is.na(region) &
+    region != focus_region
+
+  if (any(outside_focus)) {
+
+    matched <- region[outside_focus] %in% names(region_palette)
+
+    region_cols <- rep("grey70", sum(outside_focus))
+
+    region_cols[matched] <- unname(
+      region_palette[
+        region[outside_focus][matched]
+      ]
+    )
+
+    cols[outside_focus] <- region_cols
+  }
+
+  cols[is.na(cols)] <- "grey70"
+
+  cols
+}
+
+
+# ---- lineage colours: persistent project-wide assignments ---------------
+
+# Use the same colour key as the lineage-diversity analysis.
+
+lineage_colour_file <- file.path(
+  project_root,
+  "reports",
+  "lineage_diversity",
+  "lineage_colour_key.csv"
+)
+
+lineage_colour_script <- file.path(
+  project_root,
+  "scripts",
+  "R",
+  "lineage_colours.R"
+)
+
+if (!file.exists(lineage_colour_script)) {
+  stop(
+    "Lineage colour helper not found: ",
+    lineage_colour_script
+  )
+}
+
+source(lineage_colour_script)
+
+# Assign or retrieve persistent colours for named lineages.
+# Unassigned sequences are deliberately shown in grey.
+
+lineage_colours <- get_lineage_colours(
+  meta$lineage,
+  colour_file = lineage_colour_file
+)
+
+lineage_palette <- c(
+  lineage_colours,
+  Unassigned = "grey70"
+)
+
+# Keep only levels present in this report.
+
+lineage_levels <- sort(
+  unique(meta$lineage_plot)
+)
+
+lineage_palette <- lineage_palette[
+  lineage_levels
+]
+
+
+# ---- ggtree helpers ------------------------------------------------------
+
+make_tree_plot <- function(tr, size = 0.3) {
+
+  p <- ggtree(
+    tr,
+    size = size
+  ) %<+% meta
+
+  p$data <- p$data %>%
+    mutate(
+      is_query = replace_na(is_query, FALSE),
+      tip_label = coalesce(tip_label, label)
+    )
+
+  p
+}
+
+
+tip_scheme <- function(non_focus_size = 1.5, focus_size = 3) {
+
+  list(
+
+    geom_tippoint(
+      data = ~ filter(.x, isTip, is.na(Region_std)),
+      colour = "grey70",
+      size = non_focus_size
+    ),
+
+    geom_tippoint(
+      data = ~ filter(.x, isTip, Region_std != focus_region),
+      aes(colour = Region_std),
+      size = non_focus_size
+    ),
+
+    scale_colour_manual(
+      values = region_palette,
+      name = "Region",
+      na.value = "grey70"
+    ),
+
+    new_scale_colour(),
+
+    geom_tippoint(
+      data = ~ filter(
+        .x,
+        isTip,
+        Region_std == focus_region,
+        !is.na(Province_std)
+      ),
+      aes(colour = Province_std),
+      size = focus_size
+    ),
+
+    scale_colour_manual(
+      values = province_palette,
+      name = paste(
+        sub(" Region", "", focus_region),
+        "province"
+      )
+    )
+
+  )
+
+}
+
+
+query_ring <- function(size = 4.5) {
+
+  geom_tippoint(
+    data = ~ filter(.x, isTip, is_query),
+    shape = 21,
+    size = size,
+    fill = NA,
+    colour = "black",
+    stroke = 0.9
+  )
+
+}
+
+
+# ---- report writers ------------------------------------------------------
+
+fig_counter <- 0
+table_counter <- 0
+
+
+add_fig <- function(p, caption, w = 10, h = 6) {
+
+  if (is.null(p)) {
+    return(invisible(NULL))
+  }
+
+  fig_counter <<- fig_counter + 1
+
+  f <- file.path(
+    fig_dir,
+    sprintf("fig%02d.png", fig_counter)
+  )
+
+  ggsave(
+    filename = f,
+    plot = p,
+    width = w,
+    height = h,
+    dpi = 130,
+    limitsize = FALSE
+  )
+
+  if (!file.exists(f)) {
+    stop(
+      "Figure was not created: ",
+      f
+    )
+  }
+
+  fig_path <- normalizePath(
+    f,
+    winslash = "/",
+    mustWork = TRUE
+  )
+
+  cat(
+    sprintf(
+      "\n\n**Figure %d** | %s\n\n![](<%s>)\n\n",
+      fig_counter,
+      caption,
+      fig_path
+    )
+  )
+
+  invisible(f)
+
+}
+
+
+add_table <- function(df, caption) {
+
+  table_counter <<- table_counter + 1
+
+  cat(
+    sprintf(
+      "\n\n**Table %d** | %s\n\n",
+      table_counter,
+      caption
+    )
+  )
+
+  cat(
+    '<div class="table-wrap">\n\n'
+  )
+
+  cat(
+    knitr::kable(
+      df,
+      format = "pipe"
+    ),
+    sep = "\n"
+  )
+
+  cat(
+    "\n\n</div>\n\n"
+  )
+
+}
+
+
+pct_string <- function(x, top = 3) {
+
+  x <- x[!is.na(x)]
+
+  if (length(x) == 0) {
+    return("unknown")
+  }
+
+  tb <- sort(
+    table(x),
+    decreasing = TRUE
+  )
+
+  shown <- head(
+    tb,
+    top
+  )
+
+  parts <- paste0(
+    names(shown),
+    " ",
+    round(100 * shown / sum(tb)),
+    "%"
+  )
+
+  other <- sum(tb) - sum(shown)
+
+  if (other > 0) {
+    parts <- c(
+      parts,
+      paste0(
+        "Other ",
+        round(100 * other / sum(tb)),
+        "%"
+      )
+    )
+  }
+
+  paste(
+    parts,
+    collapse = "<br>"
+  )
+
+}
+
+
+fmt_dist <- function(x) {
+
+  ifelse(
+    is.na(x),
+    NA_character_,
+    formatC(
+      x,
+      format = "f",
+      digits = 5
+    )
+  )
+
+}
+
+
+# ---- per-catchment summaries ---------------------------------------------
+
+summary_tbl <- function(ct) {
+
+  m <- meta %>%
+    filter(seq_name %in% ct$tips)
+
+  dts <- m$parsed_date[
+    !is.na(m$parsed_date)
+  ]
+
+  dq <- D[
+    ct$queries,
+    ct$queries,
+    drop = FALSE
+  ]
+
+  tibble(
+
+    Information = c(
+      "Total sequences",
+      "Query count",
+      "Sample dates (catchment)",
+      "Region",
+      "Province",
+      "Max distance between queries (subs/site)"
+    ),
+
+    Value = c(
+
+      length(ct$tips),
+
+      length(ct$queries),
+
+      if (length(dts)) {
+        paste(
+          format(min(dts), "%d %b %Y"),
+          "to",
+          format(max(dts), "%d %b %Y")
+        )
+      } else {
+        "unknown"
+      },
+
+      pct_string(m$Region_std),
+
+      pct_string(m$Province_std),
+
+      if (length(ct$queries) > 1) {
+        formatC(
+          max(dq),
+          format = "f",
+          digits = 5
+        )
+      } else {
+        "n/a"
+      }
+
+    )
+
+  ) %>%
+    mutate(
+      Value = as.character(Value)
+    )
+
+}
+
+
+# ---- lineage summary table -----------------------------------------------
+
+lineage_summary_tbl <- function(ct) {
+
+  meta %>%
+    filter(
+      seq_name %in% ct$tips
+    ) %>%
+    group_by(lineage_plot) %>%
+    summarise(
+
+      Sequences = n(),
+
+      Queries = sum(is_query, na.rm = TRUE),
+
+      `Sequences with dates` = sum(
+        !is.na(parsed_date)
+      ),
+
+      `First sample` = if (all(is.na(parsed_date))) {
+        NA_character_
+      } else {
+        format(
+          min(parsed_date, na.rm = TRUE),
+          "%d %b %Y"
+        )
+      },
+
+      `Last sample` = if (all(is.na(parsed_date))) {
+        NA_character_
+      } else {
+        format(
+          max(parsed_date, na.rm = TRUE),
+          "%d %b %Y"
+        )
+      },
+
+      .groups = "drop"
+
+    ) %>%
+    arrange(
+      desc(Sequences)
+    ) %>%
+    rename(
+      Lineage = lineage_plot
+    )
+
+}
+
+
+# ---- plain-language descriptive reading of one catchment ----------------
+
+interp <- function(ct) {
+
+  qn <- length(ct$queries)
+
+  qm <- meta %>%
+    filter(seq_name %in% ct$queries)
+
+  bg <- meta %>%
+    filter(
+      seq_name %in% setdiff(
+        ct$tips,
+        c(ct$queries, outgroup)
+      )
+    )
+
+  qp <- sort(
+    unique(na.omit(qm$Province_std))
+  )
+
+  txt <- sprintf(
+    "%d %s from %s.",
+    qn,
+    if (qn == 1) "query" else "queries",
+    if (length(qp)) {
+      paste(qp, collapse = ", ")
+    } else {
+      "an unknown province"
+    }
+  )
+
+  if (nrow(bg) == 0) {
+    return(
+      paste(
+        txt,
+        "There are no background sequences in this catchment."
+      )
+    )
+  }
+
+  if (length(qp) == 0) {
+    return(
+      paste(
+        txt,
+        sprintf(
+          "%d background sequences share the catchment.",
+          nrow(bg)
+        )
+      )
+    )
+  }
+
+  share <- mean(
+    bg$Province_std %in% qp
+  )
+
+  paste(
+    txt,
+
+    sprintf(
+      "%d background sequences share the catchment; %.0f%% are from the same province(s) as the queries.",
+      nrow(bg),
+      100 * share
+    ),
+
+    if (share >= 0.8) {
+      "The background is largely local, consistent with local circulation."
+    } else if (share < 0.5) {
+      "The background is mostly from other provinces, so this lineage is shared across provinces (movement, or sampling of a widespread lineage)."
+    } else {
+      "The background is geographically mixed."
+    }
+
+  )
+
+}
+
+
+# ---- per-catchment plots -------------------------------------------------
+
+tree_height <- function(n) {
+
+  if (n <= 80) {
+    max(4, 0.13 * n + 1.5)
+  } else {
+    min(40, 0.06 * n + 3)
+  }
+
+}
+
+
+plot_catchment_tree <- function(ct) {
+
+  sub <- extract.clade(
+    tree_rooted,
+    ct$node
+  )
+
+  p <- make_tree_plot(
+    sub,
+    size = 0.4
+  ) +
+    tip_scheme(2, 3.2) +
+    query_ring(5)
+
+  p <- if (Ntip(sub) <= 80) {
+
+    p +
+      geom_tiplab(
+        aes(
+          label = tip_label,
+          fontface = ifelse(is_query, "bold", "plain")
+        ),
+        size = 2.2,
+        offset = 0.001
+      )
+
+  } else {
+
+    # Large catchment: label only the queries
+    p +
+      geom_tiplab(
+        data = ~ filter(.x, isTip, is_query),
+        aes(label = tip_label),
+        size = 2.2,
+        fontface = "bold",
+        offset = 0.001
+      )
+
+  }
+
+  p +
+    theme_tree2() +
+    coord_cartesian(clip = "off") +
+    theme(
+      plot.margin = margin(5, 150, 5, 5),
+      legend.position = "bottom"
+    )
+
+}
+
+
+# ---- lineage-coloured catchment phylogeny -------------------------------
+
+plot_lineage_tree <- function(ct) {
+
+  sub <- extract.clade(
+    tree_rooted,
+    ct$node
+  )
+
+  p <- make_tree_plot(
+    sub,
+    size = 0.4
+  ) +
+
+    geom_tippoint(
+      data = ~ filter(.x, isTip),
+      aes(colour = lineage_plot),
+      size = 2.5
+    ) +
+
+    scale_colour_manual(
+      values = lineage_palette,
+      name = "Lineage",
+      drop = FALSE
+    ) +
+
+    query_ring(5)
+
+  # Label all tips in smaller catchments; queries only in larger ones
+  p <- if (Ntip(sub) <= 80) {
+
+    p +
+      geom_tiplab(
+        aes(
+          label = tip_label,
+          fontface = ifelse(is_query, "bold", "plain")
+        ),
+        size = 2.2,
+        offset = 0.001
+      )
+
+  } else {
+
+    p +
+      geom_tiplab(
+        data = ~ filter(.x, isTip, is_query),
+        aes(label = tip_label),
+        size = 2.2,
+        fontface = "bold",
+        offset = 0.001
+      )
+
+  }
+
+  p +
+    theme_tree2() +
+    coord_cartesian(clip = "off") +
+    theme(
+      plot.margin = margin(5, 150, 5, 5),
+      legend.position = "bottom"
+    )
+
+}
+
+
+# ---- geographic timeline -------------------------------------------------
+
+plot_timeline <- function(ct) {
+
+  d <- meta %>%
+    filter(
+      seq_name %in% ct$tips,
+      !is.na(parsed_date)
+    ) %>%
+    mutate(
+      col = tip_col(Region_std, Province_std),
+      loc = coalesce(
+        Province_std,
+        Region_std,
+        "Unknown"
+      ),
+      loc = fct_reorder(
+        loc,
+        parsed_date,
+        .fun = min,
+        .desc = TRUE
+      )
+    )
+
+  if (nrow(d) == 0) {
+    return(NULL)
+  }
+
+  jit <- position_jitter(
+    width = 0,
+    height = 0.15,
+    seed = 1
+  )
+
+  ggplot(
+    d,
+    aes(parsed_date, loc)
+  ) +
+
+    geom_point(
+      data = filter(d, !is_query),
+      aes(colour = col),
+      size = 2,
+      alpha = 0.8,
+      position = jit
+    ) +
+
+    geom_point(
+      data = filter(d, is_query),
+      aes(fill = col),
+      shape = 21,
+      colour = "black",
+      size = 3.5,
+      stroke = 0.8,
+      position = jit
+    ) +
+
+    scale_colour_identity() +
+    scale_fill_identity() +
+
+    labs(
+      x = NULL,
+      y = NULL,
+      caption = sprintf(
+        "%d of %d sequences have a sample date. Outlined points are queries.",
+        nrow(d),
+        length(ct$tips)
+      )
+    ) +
+
+    theme_minimal(
+      base_size = 11
+    )
+
+}
+
+
+# ---- lineage through time -----------------------------------------------
+
+plot_lineage_timeline <- function(ct) {
+
+  d <- meta %>%
+    filter(
+      seq_name %in% ct$tips,
+      !is.na(parsed_date)
+    ) %>%
+    mutate(
+      lineage_plot = factor(
+        lineage_plot,
+        levels = lineage_levels
+      )
+    )
+
+  if (nrow(d) == 0) {
+    return(NULL)
+  }
+
+  jit <- position_jitter(
+    width = 0,
+    height = 0.12,
+    seed = 1
+  )
+
+  ggplot(
+    d,
+    aes(
+      x = parsed_date,
+      y = lineage_plot
+    )
+  ) +
+
+    # Background sequences
+    geom_point(
+      data = filter(d, !is_query),
+      aes(colour = lineage_plot),
+      size = 2,
+      alpha = 0.75,
+      position = jit
+    ) +
+
+    # Query sequences
+    geom_point(
+      data = filter(d, is_query),
+      aes(fill = lineage_plot),
+      shape = 21,
+      colour = "black",
+      size = 3.5,
+      stroke = 0.8,
+      position = jit
+    ) +
+
+    scale_colour_manual(
+      values = lineage_palette,
+      name = "Lineage",
+      drop = FALSE
+    ) +
+
+    scale_fill_manual(
+      values = lineage_palette,
+      guide = "none",
+      drop = FALSE
+    ) +
+
+    labs(
+      x = "Sample date",
+      y = "Lineage",
+      caption = paste(
+        "Each point represents one sequence.",
+        "Outlined points are query sequences.",
+        "Sequence counts reflect available sampling, not incidence or prevalence."
+      )
+    ) +
+
+    theme_minimal(base_size = 11) +
+
+    theme(
+      legend.position = "none",
+      axis.text.y = element_text(size = 9)
+    )
+
+}
+
+
+# ---- optional alignment and SNP plots ------------------------------------
+
+have_aln <- !is.null(alignment_file)
+
+if (have_aln) {
+
+  aln <- toupper(
+    as.character(
+      read.dna(
+        alignment_file,
+        format = "fasta"
+      )
+    )
+  )
+
+  rownames(aln) <- trimws(
+    sub("__.*", "", rownames(aln))
+  )
+
+}
+
+
+plot_snps <- function(ct) {
+
+  # Snipit-style: queries vs catchment consensus
+
+  ids <- intersect(
+    ct$tips,
+    rownames(aln)
+  )
+
+  qs <- intersect(
+    ct$queries,
+    rownames(aln)
+  )
+
+  if (length(qs) == 0 || length(ids) < 2) {
+    return(NULL)
+  }
+
+  bases <- c(
+    "A",
+    "C",
+    "G",
+    "T"
+  )
+
+  sub <- aln[
+    ids,
+    ,
+    drop = FALSE
+  ]
+
+  cnt <- sapply(
+    bases,
+    function(b) {
+      colSums(sub == b)
+    }
+  )
+
+  cons <- bases[
+    max.col(
+      cnt,
+      ties.method = "first"
+    )
+  ]
+
+  cons[
+    rowSums(cnt) == 0
+  ] <- NA
+
+  M <- aln[
+    qs,
+    ,
+    drop = FALSE
+  ]
+
+  Cm <- matrix(
+    cons,
+    nrow = nrow(M),
+    ncol = ncol(M),
+    byrow = TRUE
+  )
+
+  isb <- matrix(
+    M %in% bases,
+    nrow = nrow(M)
+  )
+
+  diff <- isb &
+    !is.na(Cm) &
+    (M != Cm)
+
+  diff[is.na(diff)] <- FALSE
+
+  idx <- which(
+    diff,
+    arr.ind = TRUE
+  )
+
+  if (nrow(idx) == 0) {
+    return(NULL)
+  }
+
+  d <- tibble(
+    seq_name = rownames(M)[idx[, "row"]],
+    pos = idx[, "col"],
+    base = M[idx]
+  ) %>%
+    mutate(
+      seq_name = factor(
+        seq_name,
+        levels = rev(qs)
+      )
+    )
+
+  ggplot(
+    d,
+    aes(pos, seq_name, fill = base)
+  ) +
+
+    geom_tile(
+      width = ncol(aln) / 200,
+      height = 0.8
+    ) +
+
+    scale_fill_manual(
+      values = c(
+        A = "#1b9e77",
+        C = "#d95f02",
+        G = "#7570b3",
+        T = "#e7298a"
+      )
+    ) +
+
+    scale_x_continuous(
+      limits = c(0, ncol(aln)),
+      expand = c(0, 0)
+    ) +
+
+    scale_y_discrete(
+      drop = FALSE
+    ) +
+
+    labs(
+      x = "Alignment position",
+      y = NULL,
+      fill = "Query base",
+      caption = "Sites where a query differs from the catchment consensus (A/C/G/T only; gaps and N ignored)."
+    ) +
+
+    theme_minimal(
+      base_size = 11
+    )
+
+}
+
+```
+
+## Summary
+
+```{r key-findings, results='asis'}
+
+single_prov <- map_lgl(
+  catchments,
+  function(ct) {
+
+    n_distinct(
+      na.omit(
+        meta$Province_std[
+          match(ct$queries, meta$seq_name)
+        ]
+      )
+    ) == 1
+
+  }
+)
+
+query_dates <- meta$parsed_date[meta$is_query]
+query_dates <- query_dates[!is.na(query_dates)]
+
+newest <- if (length(query_dates) > 0) {
+  max(query_dates)
+} else {
+  NA
+}
+
+zero_nn <- sum(
+  nn$nn_dist == 0,
+  na.rm = TRUE
+)
+
+biggest <- catchments[[1]]
+
+
+cat('<ul class="findings">\n')
+
+cat(
+  sprintf(
+    "<li><b>%d query sequences</b> (%s) were placed in a tree of %d sequences.</li>\n",
+    length(query_ids),
+    query_desc,
+    Ntip(tree_rooted) - length(outgroup)
+  )
+)
+
+cat(
+  sprintf(
+    "<li>The queries fall into <b>%d catchment%s</b>; %d of these contain queries from a single province.</li>\n",
+    length(catchments),
+    if (length(catchments) == 1) "" else "s",
+    sum(single_prov)
+  )
+)
+
+cat(
+  sprintf(
+    "<li>The largest catchment (<a href='#catchment_1'>catchment 1</a>) holds %d queries among %d sequences.</li>\n",
+    length(biggest$queries),
+    length(biggest$tips)
+  )
+)
+
+cat(
+  sprintf(
+    "<li>%d queries have a nearest neighbour at zero patristic distance (identical or near-identical on the tree).</li>\n",
+    zero_nn
+  )
+)
+
+if (is.finite(newest)) {
+
+  cat(
+    sprintf(
+      "<li>The most recent query was sampled on %s.</li>\n",
+      format(newest, "%d %b %Y")
+    )
+  )
+
+}
+
+cat("</ul>\n")
+
+```
+
+## Queries
+
+```{r table1, results='asis'}
+
+q_tbl <- tibble(
+  seq_name = query_ids
+) %>%
+  left_join(
+    meta,
+    by = "seq_name"
+  ) %>%
+  left_join(
+    nn,
+    by = "seq_name"
+  ) %>%
+  left_join(
+    query_catchment,
+    by = "seq_name"
+  ) %>%
+  arrange(
+    catchment,
+    parsed_date
+  ) %>%
+  transmute(
+
+    Name = seq_name,
+
+    `Case no.` = Case_no,
+
+    Region = Region_std,
+
+    Province = Province_std,
+
+    Municipality = Municipality_std,
+
+    Barangay = Barangay_std_stage2,
+
+    `Sample date` = format(
+      parsed_date,
+      "%d %b %Y"
+    ),
+
+    Catchment = sprintf(
+      "[%s](#%s)",
+      catchment,
+      catchment
+    ),
+
+    `Nearest neighbour` = nn,
+
+    `NN distance` = fmt_dist(nn_dist),
+
+    `NN province` = nn_province,
+
+    `NN date` = format(
+      nn_date,
+      "%d %b %Y"
+    )
+
+  )
+
+
+add_table(
+  q_tbl,
+  "Summary of queries. Distances are patristic (substitutions per site); the nearest neighbour is any other non-outgroup sequence in the tree."
+)
+
+```
+
+## Whole tree
+
+```{r overview, results='asis'}
+
+p_all <- make_tree_plot(
+  tree_rooted,
+  size = 0.25
+) +
+
+  tip_scheme(1.2, 2.5) +
+
+  query_ring(3.5) +
+
+  theme_tree2() +
+
+  theme(
+    legend.text = element_text(size = 9)
+  )
+
+
+add_fig(
+  p_all,
+  "Full phylogeny. Tips are coloured by region (focus region by province); queries are outlined in black.",
+  w = 10,
+  h = 12
+)
+
+```
+
+```{r catchment-sections, results='asis'}
+
+for (nm in names(catchments)) {
+
+  ct <- catchments[[nm]]
+
+  k <- sub("catchment_", "", nm)
+
+  cat(sprintf(
+    "\n\n## Catchment %s {#%s}\n\n",
+    k,
+    nm
+  ))
+
+  cat(interp(ct), "\n\n")
+
+  # Catchment summary
+  add_table(
+    summary_tbl(ct),
+    sprintf("Summary of catchment %s", k)
+  )
+
+  # Lineage summary
+  add_table(
+    lineage_summary_tbl(ct),
+    sprintf("Lineage composition of catchment %s", k)
+  )
+
+  # Geographical phylogeny
+  add_fig(
+    plot_catchment_tree(ct),
+    sprintf(
+      "Catchment %s phylogeny. Queries are outlined and in bold.",
+      k
+    ),
+    w = 11,
+    h = tree_height(length(ct$tips))
+  )
+
+  # Lineage-coloured phylogeny
+  add_fig(
+    plot_lineage_tree(ct),
+    sprintf(
+      "Catchment %s phylogeny coloured by lineage. Queries are outlined and in bold.",
+      k
+    ),
+    w = 11,
+    h = tree_height(length(ct$tips))
+  )
+
+  # Geographic timeline
+  add_fig(
+    plot_timeline(ct),
+    sprintf(
+      "Timeline of sample dates in catchment %s, by province.",
+      k
+    ),
+    w = 10,
+    h = 2 + 0.3 * n_distinct(
+      coalesce(
+        meta$Province_std[meta$seq_name %in% ct$tips],
+        "Unknown"
+      )
+    )
+  )
+
+  # Lineage timeline
+  add_fig(
+    plot_lineage_timeline(ct),
+    sprintf(
+      "Lineage distribution through time in catchment %s.",
+      k
+    ),
+    w = 10,
+    h = max(
+      3,
+      1.5 + 0.4 * n_distinct(
+        meta$lineage_plot[meta$seq_name %in% ct$tips]
+      )
+    )
+  )
+
+  # Optional SNP plot
+  if (have_aln) {
+    add_fig(
+      plot_snps(ct),
+      sprintf("SNP plot for queries in catchment %s.", k),
+      w = 10,
+      h = 2 + 0.25 * length(ct$queries)
+    )
+  }
+
+}
+
+```
+
+## Data checks and methods
+
+```{r methods, results='asis'}
+
+cat(
+  sprintf(
+    "<details><summary>Tree and metadata match: %d of %d tips have metadata (%.1f%%)</summary>\n\n",
+    sum(in_meta),
+    length(in_meta),
+    100 * mean(in_meta)
+  )
+)
+
+
+if (nrow(missing_metadata)) {
+
+  cat(
+    "Tree tips without metadata:\n\n"
+  )
+
+  cat(
+    knitr::kable(
+      missing_metadata,
+      format = "pipe"
+    ),
+    sep = "\n"
+  )
+
+}
+
+
+cat("\n\n")
+
+
+if (nrow(missing_tree)) {
+
+  cat(
+    "Metadata rows not in the tree:\n\n"
+  )
+
+  cat(
+    knitr::kable(
+      missing_tree,
+      format = "pipe"
+    ),
+    sep = "\n"
+  )
+
+}
+
+
+if (length(queries_not_in_tree)) {
+
+  cat(
+    "\n\nRequested queries not found in the tree:",
+    paste(
+      queries_not_in_tree,
+      collapse = ", "
+    ),
+    "\n"
+  )
+
+}
+
+
+cat(
+  "\n\n</details>\n\n"
+)
+
+
+cat(
+  sprintf(
+    paste0(
+      "**Methods.** Tree: `%s`, rooted on %d outgroup tip(s) matching `%s` and ladderised. ",
+      "Queries: %s. Queries within %s substitutions/site (single linkage) are grouped; ",
+      "each group's catchment is the clade %d node(s) above the group's most recent common ancestor ",
+      "(never the root), and groups whose catchments overlap are merged. ",
+      "Province and region summaries describe the sequences in each catchment only. The text under each catchment ",
+      "heading is descriptive (local if at least 80%% of background sequences share the queries' province, ",
+      "mixed below that, mostly other-province below 50%%) and is not a formal inference of transmission.\n\n"
+    ),
+
+    basename(tree_file),
+
+    length(outgroup),
+
+    params$outgroup_pattern,
+
+    query_desc,
+
+    format(params$cluster_h),
+
+    params$n_up
+
+  )
+)
+
+```

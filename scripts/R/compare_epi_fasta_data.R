@@ -8,10 +8,10 @@ library(lubridate)
 library(stringr)
 
 # ---- Inputs and outputs ----
-seq_file     <- "processed_data/processed_sequences/20261204_updated_alignment_shortnames.fasta"
-meta_file    <- "processed_data/processed_metadata/gathered_metadata/final/04Dec26_gathered_metadata_n833_raddl_and_manual_Corrected_stdGeo_stdBgy_1_stdBgy_2.csv"
+seq_file     <- "processed_data/processed_sequences/20261209_updated_alignment_wOutgroups.fasta"
+meta_file    <- "processed_data/processed_metadata/gathered_metadata/final/09Dec26_gathered_metadata_n844_raddl_and_manual_Corrected_stdGeo_stdBgy_1_stdBgy_2.csv"
 clade_file   <- "processed_data/processed_metadata/241025_glue_clade_assignment.txt"
-lineage_file <- "analysis/MADDOG/PHL_Jan2026/Outputs/sequence_data.csv"
+lineage_file <- "analysis/MADDOG/MADDOG2_101226_results/outputs/lineages.tsv"
 out_meta_dir <- "processed_data/processed_metadata/gathered_metadata/final"
 out_seq_dir  <- "processed_data/processed_sequences"
 
@@ -37,13 +37,12 @@ stopifnot(!anyDuplicated(names(seq)))
 meta <- read.csv(meta_file) %>%
   mutate(across(c(Sample_ID, Accession), trimws))
 
-clade <- read.table(clade_file, header = TRUE, sep = "\t") %>%
-  transmute(seq_name = short(queryName),
-            phylogenetic_clade = trimws(minor_cladeFinalClade)) %>%
+clade <- read.table(lineage_file, sep="\t", header=T) %>%
+  transmute(seq_name = sequence_id, clade) %>%
   distinct()
 
-lineage <- read.csv(lineage_file) %>%
-  transmute(seq_name = short(ID), lineage) %>%
+lineage <- read.table(lineage_file, sep="\t", header=T) %>%
+  transmute(seq_name = sequence_id, lineage) %>%
   distinct()
 
 # ---- Match: one row per sequence, Sample_ID first, then Accession ----
@@ -108,3 +107,4 @@ cat("Sequences:", length(seq),
     "\nWith valid dates:", n, "\n")
 cat("Unmatched sequences:\n")
 print(names(seq)[!found])
+

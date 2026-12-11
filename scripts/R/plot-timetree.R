@@ -6,7 +6,7 @@ plot_timetree <- function(metadata, region_palette) {
   library(here)
   
   # Load tree
-  timetree_path <- here("analysis", "Timetree", "PHL_n786", "timetree.nexus")
+  timetree_path <- "analysis/treetime/output/PHL_rabies_dated_tree/timetree.nexus"
   timetree <- read.nexus(timetree_path)
   
   # Ensure seq_name is first column

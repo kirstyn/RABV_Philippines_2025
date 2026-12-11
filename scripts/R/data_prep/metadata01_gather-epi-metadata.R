@@ -161,17 +161,17 @@ if(length(common_key) > 0) {
   mydata <- mydata %>%
     left_join(
       speedier %>%
-        select(sample_id, case_number, SAMPLE_TYPE, Date_collected),
+        select(sample_id, case_number, Sample_type, Date_collected),
       by = c("Isolate.ID" = "sample_id")
     ) %>%
     mutate(
       # Keep mydata values if present, otherwise use speedier’s
       Case_no = coalesce(Case_no, case_number),
-      Sample_type = coalesce(Sample_type, SAMPLE_TYPE),
+      Sample_type = coalesce(Sample_type, Sample_type),
       Preferred_date = coalesce(Preferred_date, Date_collected)
       # Date_source stays "date_collected" (speedier's date is also date collected)
     ) %>%
-    select(-case_number, -SAMPLE_TYPE, -Date_collected)
+    select(-case_number, -Sample_type, -Date_collected)
   
   # Remove duplicates from speedier
   speedier <- speedier %>%
@@ -191,7 +191,7 @@ if (length(common_key) > 0) {
   workshop <- workshop %>%
     left_join(
       speedier %>%
-        select(sample_id, case_number, SAMPLE_TYPE, Date_collected),
+        select(sample_id, case_number, Sample_type, Date_collected),
       by = "sample_id"
     ) %>%
     mutate(
@@ -204,10 +204,10 @@ if (length(common_key) > 0) {
       ),
       # Keep workshop values if present, otherwise use speedier’s
       Case_no        = coalesce(Case_no, case_number),
-      Sample_type    = coalesce(Sample_type, SAMPLE_TYPE),
+      Sample_type    = coalesce(Sample_type, Sample_type),
       Preferred_date = coalesce(Preferred_date, Date_collected)
     ) %>%
-    select(-case_number, -SAMPLE_TYPE, -Date_collected)
+    select(-case_number, -Sample_type, -Date_collected)
   
   # Remove duplicates from speedier
   speedier <- speedier %>%
@@ -252,7 +252,7 @@ if (length(common_key) > 0) {
 speedier_col_map <- c(
   "sample_id" = "Sample_ID",
   "case_number" = "Case_no",
-  "SAMPLE_TYPE" = "Sample_type",
+  "Sample_type" = "Sample_type",
   "Province" = "Province",
   "Municipality" = "Municipality",
   "Barangay" = "Barangay",

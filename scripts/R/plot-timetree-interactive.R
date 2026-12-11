@@ -9,7 +9,7 @@ plot_timetree_interactive <- function(metadata, region_palette, tree_path = NULL
   
   # 1. Load tree
   if (is.null(tree_path)) {
-    tree_path <- here::here("analysis", "Timetree", "PHL_n786", "timetree.nexus")
+    tree_path <- "analysis/treetime/output/PHL_rabies_dated_tree/timetree.nexus"
   }
   timetree <- read.nexus(tree_path)
   

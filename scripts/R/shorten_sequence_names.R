@@ -1,7 +1,7 @@
 library(seqinr)
 
-in_file  <- "processed_data/processed_sequences/20261207_updated_alignment.fasta"
-out_file <- "processed_data/processed_sequences/20261207_updated_alignment_shortnames.fasta"
+in_file  <- "processed_data/processed_sequences/20261209_updated_alignment.fasta"
+out_file <- "processed_data/processed_sequences/20261209_updated_alignment_shortnames.fasta"
 
 # keep gaps and original case
 seq <- read.fasta(in_file, as.string = TRUE, forceDNAtolower = FALSE,
