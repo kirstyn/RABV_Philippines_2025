@@ -1,21 +1,7 @@
-library(pacman)
-# Ensure pacman is installed
-p_load(
-  shiny, dplyr, ggplot2, janitor, lubridate,
-  viridis, sf, leaflet, stringr, pals, plotly,
-  forcats, ape, here, ggraph
-)
+# -----------------------------
+# Load required packages
+# -----------------------------
 
-#Install/load Bioconductor packages (and ggiraph, which is CRAN but tricky)
-if (!requireNamespace("BiocManager", quietly = TRUE))
-  install.packages("BiocManager")
-
-#Install Bioconductor packages safely
-BiocManager::install(c("Biostrings", "ggtree", "treeio"), ask = FALSE, update = TRUE)
-
-#if (!require("ggiraph")) install.packages("ggiraph")
-
-# Load all
 library(shiny)
 library(dplyr)
 library(ggplot2)
@@ -33,11 +19,13 @@ library(ape)
 library(ggtree)
 library(treeio)
 library(ggraph)
+library(here)
+library(RColorBrewer)
 #library(ggiraph)
 # -----------------------------
 # Load data once
 # -----------------------------
-full_data <- read.csv("processed_data/metadata/PHL_metadata_matchedToSeq_2026-01-09_n794.csv",stringsAsFactors = FALSE)
+full_data <- read.csv("processed_data/metadata/PHL_metadata_matchedToSeq_2026-12-11_n825.csv",stringsAsFactors = FALSE)
 full_data$Preferred_date <- lubridate::dmy(full_data$Preferred_date)
 
 # Load simplified shapefiles 
@@ -45,11 +33,12 @@ phl_prov_simp <- readRDS("processed_data/gis/phl_prov_simp.rds")
 phl_region_simp <- readRDS("processed_data/gis/phl_region_simp.rds")
 
 # Load all sequences
-all_seqs_fasta <- "processed_data/sequences/241025_PHL_all_n794.fasta"
+all_seqs_fasta <- "processed_data/sequences/PHL_rabies_aligned.fasta"
 fasta_seqs <- readDNAStringSet(all_seqs_fasta)
 
 # Source your tree plotting script
 source("functions/plot-timetree-interactive.R")
+source("functions/lineage_colours.R")
 
 # canonical region order from full dataset
 region_levels <- sort(unique(full_data$Region_short))
@@ -189,8 +178,6 @@ server <- function(input, output, session) {
   # -----------------------------
   # Palette generation (distinctive)
   # -----------------------------
-  library(pals)
-  library(RColorBrewer)
   # optional if you want randomcoloR fallback
   # library(randomcoloR)
   
@@ -228,20 +215,34 @@ server <- function(input, output, session) {
   # -----------------------------
   # Shared palette reactive for app
   # -----------------------------
+  
   palette_info <- reactive({
+    
     colour_var <- input$colour_by
     
-    # Determine factor levels & pick palette
-    domain_vals <- sort(unique(full_data[[colour_var]]))
-    pal_cols <- make_distinctive_palette(domain_vals)
+    # Get values for selected colouring variable
+    domain_vals <- sort(unique(
+      na.omit(full_data[[colour_var]])
+    ))
+    
+    # Use established lineage palette for phylogenetic lineages
+    if (colour_var == "lineage") {
+      
+      pal_cols <- get_lineage_colours(domain_vals)
+      
+    } else {
+      
+      # Use existing distinctive palettes for other variables
+      pal_cols <- make_distinctive_palette(domain_vals)
+      
+    }
     
     list(
       colours = pal_cols,
-      domain  = domain_vals,
+      domain = domain_vals,
       var = colour_var
     )
   })
-  
   # ---- Overview Tab ----
   output$total_seq <- renderText({ nrow(full_data) })
   output$study_seq <- renderText({
@@ -345,7 +346,7 @@ server <- function(input, output, session) {
     pal <- colorNumeric("YlOrRd", domain = region_map$n)
     
     leaflet(region_map) %>%
-      addProviderTiles(providers$CartoDB.Positron) %>%
+      addTiles() %>%
       addPolygons(
         fillColor = ~pal(n),
         weight = 1,
@@ -368,7 +369,7 @@ server <- function(input, output, session) {
     pal <- colorNumeric("YlOrRd", domain = prov_map$n)
     
     leaflet(prov_map) %>%
-      addProviderTiles(providers$CartoDB.Positron) %>%
+      addTiles() %>%
       addPolygons(
         fillColor = ~pal(n),
         weight = 0.5,
@@ -403,12 +404,12 @@ server <- function(input, output, session) {
   # -----------------------------
   output$map_points_leaflet <- renderLeaflet({
     pal <- palette_info()
-    df_pts <- filtered_data() %>% filter(!is.na(Longitude) & !is.na(Latitude))
+    df_pts <- filtered_data() %>% filter(!is.na(Barangay_centroid_long) & !is.na(Barangay_centroid_lat))
     pal_fun <- colorFactor(palette = pal$colours, domain = pal$domain, na.color = "grey70")
     leaflet(df_pts) %>%
-      addProviderTiles(providers$CartoDB.Positron) %>%
+      addTiles() %>%
       addCircleMarkers(
-        lng = ~Longitude, lat = ~Latitude,
+        lng = ~Barangay_centroid_long, lat = ~Barangay_centroid_lat,
         color = ~pal_fun(get(pal$var)),
         fillOpacity = 0.8, radius = 4,
         label = ~paste0(Sample_ID, " (", get(pal$var), ")")
@@ -419,14 +420,14 @@ server <- function(input, output, session) {
   # Reactive update of points
   observe({
     pal <- palette_info()
-    pts <- filtered_data() %>% filter(!is.na(Longitude) & !is.na(Latitude))
-    if (nrow(pts) == 0) pts <- full_data %>% filter(!is.na(Longitude) & !is.na(Latitude))
+    pts <- filtered_data() %>% filter(!is.na(Barangay_centroid_long) & !is.na(Barangay_centroid_lat))
+    if (nrow(pts) == 0) pts <- full_data %>% filter(!is.na(Barangay_centroid_long) & !is.na(Barangay_centroid_lat))
     pal_fun <- colorFactor(palette = pal$colours, domain = pal$domain, na.color = "grey70")
     leafletProxy("map_points_leaflet", data = pts) %>%
       clearMarkers() %>%
       clearControls() %>%
       addCircleMarkers(
-        lng = ~Longitude, lat = ~Latitude,
+        lng = ~Barangay_centroid_long, lat = ~Barangay_centroid_lat,
         color = ~pal_fun(get(pal$var)),
         radius = 3, fillOpacity = 0.7,
         label = ~paste0(Sample_ID, " (", Host_type, ")")

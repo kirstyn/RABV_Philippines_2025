@@ -19,7 +19,7 @@ library(ggraph)
 # -----------------------------
 # Load data once
 # -----------------------------
-full_data <- read.csv("../processed_data/processed_metadata/gathered_metadata/final/PHL_metadata_matchedToSeq_2026-01-05_n794.csv", stringsAsFactors = FALSE)
+full_data <- read.csv("../processed_data/processed_metadata/gathered_metadata/final/PHL_metadata_matchedToSeq_2026-12-11_n825.csv", stringsAsFactors = FALSE)
 full_data$Preferred_date <- lubridate::dmy(full_data$Preferred_date)
 
 # Load simplified shapefiles 
@@ -27,7 +27,7 @@ phl_prov_simp <- readRDS("../processed_data/gis_data/phl_prov_simp.rds")
 phl_region_simp <- readRDS("../processed_data/gis_data/phl_region_simp.rds")
 
 # Load all sequences
-all_seqs_fasta <- "../processed_data/processed_sequences/241025_PHL_all_n794.fasta"
+all_seqs_fasta <- "../analysis/treetime/input/PHL_rabies_aligned.fasta"
 fasta_seqs <- readDNAStringSet(all_seqs_fasta)
 
 # Source your tree plotting script (must accept region_palette argument)
