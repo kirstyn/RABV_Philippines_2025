@@ -40,6 +40,9 @@ fasta_seqs <- readDNAStringSet(all_seqs_fasta)
 source("functions/plot-timetree-interactive.R")
 source("functions/lineage_colours.R")
 
+# Generate fixed lineage palette from the complete dataset
+lineage_cols <- get_lineage_colours(full_data$lineage)
+
 # canonical region order from full dataset
 region_levels <- sort(unique(full_data$Region_short))
 n <- length(region_levels)
@@ -215,24 +218,23 @@ server <- function(input, output, session) {
   # -----------------------------
   # Shared palette reactive for app
   # -----------------------------
-  
   palette_info <- reactive({
     
     colour_var <- input$colour_by
     
-    # Get values for selected colouring variable
+    # Get all possible values from the complete dataset
     domain_vals <- sort(unique(
       na.omit(full_data[[colour_var]])
     ))
     
-    # Use established lineage palette for phylogenetic lineages
+    # Use fixed lineage palette
     if (colour_var == "lineage") {
       
-      pal_cols <- get_lineage_colours(domain_vals)
+      pal_cols <- lineage_cols[domain_vals]
       
     } else {
       
-      # Use existing distinctive palettes for other variables
+      # Use distinctive palettes for other variables
       pal_cols <- make_distinctive_palette(domain_vals)
       
     }
