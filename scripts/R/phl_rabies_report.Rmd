@@ -11,8 +11,8 @@ output:
     theme: cosmo
 
 params:
-  tree_file: "processed_data/processed_sequences/20261209_updated_alignment_wOutgroups.ft.tre"
-  metadata_file: "processed_data/processed_metadata/gathered_metadata/final/PHL_metadata_matchedToSeq_2026-12-09_n825.csv"
+  tree_file: "processed_data/processed_sequences/20261209_updated_alignment_wOutgroups_manual.v2.ft.tre"
+  metadata_file: "processed_data/processed_metadata/gathered_metadata/final/PHL_metadata_matchedToSeq_2026-12-11_n825.csv"
   alignment_file: null
   query_file: null
   query_region: null

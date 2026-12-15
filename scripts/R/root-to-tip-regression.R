@@ -9,7 +9,7 @@ library(ggtree)
 # ------------------------------------------------------------
 # 0. Settings
 # ------------------------------------------------------------
-tree_file <- "processed_data/processed_sequences/20261209_updated_alignment_wOutgroups.ft.tre"
+tree_file <- "processed_data/processed_sequences/20261209_updated_alignment_wOutgroups_manual.v2.ft.tre"
 meta_file <- "processed_data/processed_metadata/gathered_metadata/final/PHL_metadata_matchedToSeq_2026-12-09_n825.csv"
 
 outgroup_pattern <- "_SEA2[ab]"             # regex for the outgroup tips (as in the original script)
@@ -192,7 +192,7 @@ dir.create(treetime_input_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(treetime_output_dir, recursive = TRUE, showWarnings = FALSE)
 
 # Original alignment containing the outgroups
-alignment_file <- "processed_data/processed_sequences/20261209_updated_alignment_wOutgroups.fasta"
+alignment_file <- "processed_data/processed_sequences/20261209_updated_alignment_wOutgroups_manual.v2.fasta"
 
 # TreeTime input filenames
 treetime_tree_file <- file.path(

@@ -1,4 +1,4 @@
 Root-Tip-Regression:
- --rate:	3.435e-04
- --r^2:  	0.52
+ --rate:	3.393e-04
+ --r^2:  	0.53
 
