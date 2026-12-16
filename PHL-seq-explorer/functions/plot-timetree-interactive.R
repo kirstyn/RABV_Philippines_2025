@@ -15,8 +15,7 @@ plot_timetree_interactive <- function(metadata, region_palette, tree_path = NULL
   
   if (is.null(tree_path)) {
     tree_path <- here::here(
-      "analysis", "treetime", "output",
-      "PHL_rabies_dated_tree", "timetree.nexus"
+      "processed_data", "trees", "timetree.nexus"
     )
   }
   
@@ -69,7 +68,11 @@ plot_timetree_interactive <- function(metadata, region_palette, tree_path = NULL
   # 4. Build tree using ggtree
   # ------------------------------------------------------------
   
-  tree_plot <- ggtree::ggtree(timetree)
+  tree_plot <- ggtree::ggtree(timetree) +
+    geom_tree(
+      colour = "grey35",
+      linewidth = 0.3
+    )
   
   tree_data <- tree_plot$data
   
@@ -127,7 +130,9 @@ plot_timetree_interactive <- function(metadata, region_palette, tree_path = NULL
         "<br><b>Province:</b> ",
         ifelse(is.na(Province_std), "Unknown", Province_std),
         "<br><b>Region:</b> ",
-        ifelse(is.na(Region_short), "Unknown", Region_short)
+        ifelse(is.na(Region_short), "Unknown", Region_short), 
+        "<br><b>lineage:</b> ",
+        ifelse(is.na(lineage), "Unknown", lineage)
       )
     )
   

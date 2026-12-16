@@ -154,6 +154,7 @@
 "La Union","Bauang","Cabisilan","La Union-Bauang-Cabisilan",120.33824619,16.55094792
 "La Union","Santo Tomas","Namboongan","La Union-Santo Tomas-Namboongan",120.38186598,16.29433956
 "Laguna","Alaminos","San Miguel","Laguna-Alaminos-San Miguel",121.25490262,14.0489481
+"Laguna","Biñan City","De La Paz","Laguna-Biñan City-De La Paz",121.080198,14.35179619
 "Laguna","Biñan City","Santo Tomas","Laguna-Biñan City-Santo Tomas",121.07267113,14.31439761
 "Laguna","Cabuyao City","Mamatid","Laguna-Cabuyao City-Mamatid",121.15813086,14.23874921
 "Laguna","Calamba City","Canlubang","Laguna-Calamba City-Canlubang",121.07351777,14.19902257
@@ -224,6 +225,8 @@
 "Marinduque","Torrijos","Malibago","Marinduque-Torrijos-Malibago",122.00707681,13.27469065
 "Marinduque","Torrijos","Marlangga","Marinduque-Torrijos-Marlangga",122.08113659,13.34327613
 "Marinduque","Torrijos","Poblacion","Marinduque-Torrijos-Poblacion",122.08394958,13.31908621
+"Metropolitan Manila Fourth District","Las Piñas City","Pamplona Tres","Metropolitan Manila Fourth District-Las Piñas City-Pamplona Tres",120.98242667,14.45439659
+"Metropolitan Manila Fourth District","Las Piñas City","Talon Dos","Metropolitan Manila Fourth District-Las Piñas City-Talon Dos",120.98696666,14.43670035
 "Metropolitan Manila Fourth District","Las Piñas City","Talon Singko","Metropolitan Manila Fourth District-Las Piñas City-Talon Singko",120.99473031,14.42252861
 "Metropolitan Manila Fourth District","Makati City","Forbes Park","Metropolitan Manila Fourth District-Makati City-Forbes Park",121.0386529,14.54636394
 "Metropolitan Manila Fourth District","Muntinlupa City","Bayanan","Metropolitan Manila Fourth District-Muntinlupa City-Bayanan",121.04700134,14.40917592
@@ -394,6 +397,7 @@
 "Romblon","San Agustin","Bachawan","Romblon-San Agustin-Bachawan",122.08581252,12.46296119
 "Romblon","San Agustin","Carmen","Romblon-San Agustin-Carmen",122.10711,12.62099309
 "Romblon","San Agustin","Mahabang Baybay","Romblon-San Agustin-Mahabang Baybay",122.15049493,12.63807085
+"Romblon","San Agustin","Poblacion","Romblon-San Agustin-Poblacion",122.13340363,12.56795127
 "Romblon","San Agustin","Sugod","Romblon-San Agustin-Sugod",122.12741903,12.64043388
 "Romblon","San Andres","Linawan","Romblon-San Andres-Linawan",122.02322238,12.56762789
 "Romblon","San Andres","Mabini","Romblon-San Andres-Mabini",122.02113486,12.50827349

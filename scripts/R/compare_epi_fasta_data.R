@@ -8,9 +8,9 @@ library(lubridate)
 library(stringr)
 
 # ---- Inputs and outputs ----
-seq_file     <- "processed_data/processed_sequences/20261209_updated_alignment_wOutgroups.fasta"
-meta_file    <- "processed_data/processed_metadata/gathered_metadata/final/09Dec26_gathered_metadata_n844_raddl_and_manual_Corrected_stdGeo_stdBgy_1_stdBgy_2.csv"
-clade_file   <- "processed_data/processed_metadata/241025_glue_clade_assignment.txt"
+seq_file     <- "processed_data/processed_sequences/20261215_updated_alignment_shortnames.fasta"
+meta_file    <- "processed_data/processed_metadata/gathered_metadata/final/16Dec26_gathered_metadata_n857_raddl_and_manual_Corrected_stdGeo_stdBgy_1_stdBgy_2.csv"
+clade_file   <- "processed_data/processed_metadata/241025_glue_clade_assignment.txt"   # not used: clade is read from lineage_file
 lineage_file <- "analysis/MADDOG/MADDOG2_101226_results/outputs/lineages.tsv"
 out_meta_dir <- "processed_data/processed_metadata/gathered_metadata/final"
 out_seq_dir  <- "processed_data/processed_sequences"
@@ -30,20 +30,27 @@ meta_path <- function(label, n, ext) {
 }
 
 # ---- Load ----
-seq <- read.fasta(seq_file, forceDNAtolower = FALSE)
+seq <- seqinr::read.fasta(seq_file, forceDNAtolower = FALSE)
 names(seq) <- trimws(names(seq))
 stopifnot(!anyDuplicated(names(seq)))
 
 meta <- read.csv(meta_file) %>%
   mutate(across(c(Sample_ID, Accession), trimws))
 
-clade <- read.table(lineage_file, sep="\t", header=T) %>%
-  transmute(seq_name = sequence_id, clade) %>%
-  distinct()
+# Matching key for IDs: the lineage table writes RADDL IDs with a 4-digit year
+# (RADDL4B-2026-033) but the metadata uses 2 digits (RADDL4B-26-033).
+# Both sides go through this function so they compare equal.
+norm_id <- function(x) {
+  x <- toupper(trimws(x))
+  sub("^(RADDL[0-9A-Z]*)-(\\d{2})-(\\d+)$", "\\1-20\\2-\\3", x)
+}
 
-lineage <- read.table(lineage_file, sep="\t", header=T) %>%
-  transmute(seq_name = sequence_id, lineage) %>%
-  distinct()
+# Lineage/clade table (one row per sequence_id)
+lin <- read.table(lineage_file, sep = "\t", header = TRUE, stringsAsFactors = FALSE) %>%
+  transmute(sequence_id = trimws(sequence_id), clade, lineage) %>%
+  distinct() %>%
+  mutate(id_key = norm_id(sequence_id))
+stopifnot("sequence_id is duplicated in the lineage table" = !anyDuplicated(lin$id_key))
 
 # ---- Match: one row per sequence, Sample_ID first, then Accession ----
 by_id  <- match(names(seq), meta$Sample_ID)
@@ -58,11 +65,19 @@ stopifnot(
   !anyDuplicated(idx[found])   # two sequences matching one record
 )
 
+# ---- Attach clade and lineage by Sample_ID, then Accession ----
+lin_by_id  <- function(df) match(norm_id(df$Sample_ID), lin$id_key)
+lin_by_acc <- function(df) match(norm_id(df$Accession), lin$id_key)
+
 matched <- meta[idx[found], ] %>%
-  mutate(seq_name = names(seq)[found], .before = 1) %>%
-  left_join(clade,   by = "seq_name", relationship = "many-to-one") %>%
-  left_join(lineage, by = "seq_name", relationship = "many-to-one") %>%
+  mutate(seq_name = names(seq)[found], .before = 1)
+
+i_lin <- coalesce(lin_by_id(matched), lin_by_acc(matched))
+
+matched <- matched %>%
   mutate(
+    clade   = lin$clade[i_lin],
+    lineage = lin$lineage[i_lin],
     Preferred_date = gsub('="|"', "", Preferred_date),
     decimal_date   = decimal_date(dmy(Preferred_date))
   )
@@ -104,7 +119,10 @@ for (v in names(labels)) {
 # ---- Summary ----
 cat("Sequences:", length(seq),
     "\nMatched to metadata:", nrow(matched),
+    "\nWith lineage assigned:", sum(!is.na(matched$lineage)),
     "\nWith valid dates:", n, "\n")
 cat("Unmatched sequences:\n")
 print(names(seq)[!found])
 
+cat("Matched records without a lineage:\n")
+print(matched$seq_name[is.na(matched$lineage)])

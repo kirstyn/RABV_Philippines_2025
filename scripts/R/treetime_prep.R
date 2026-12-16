@@ -18,7 +18,7 @@ library(ape)
 # 1. Input files and settings
 # ------------------------------------------------------------
 
-meta_file <- "processed_data/processed_metadata/gathered_metadata/final/PHL_metadata_matchedToSeq_2026-12-09_n825.csv"
+meta_file <- "processed_data/processed_metadata/gathered_metadata/final/PHL_metadata_matchedToSeq_2026-12-16_n839.csv"
 
 treetime_exe <- "/Users/kirstyn.brunker/miniforge3/envs/rabv-phl/bin/treetime"
 

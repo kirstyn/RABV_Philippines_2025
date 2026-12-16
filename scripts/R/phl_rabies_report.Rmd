@@ -11,8 +11,8 @@ output:
     theme: cosmo
 
 params:
-  tree_file: "processed_data/processed_sequences/20261209_updated_alignment_wOutgroups_manual.v2.ft.tre"
-  metadata_file: "processed_data/processed_metadata/gathered_metadata/final/PHL_metadata_matchedToSeq_2026-12-11_n825.csv"
+  tree_file: "processed_data/processed_sequences/20261215_updated_alignment_shortnames.ft.tre"
+  metadata_file: "processed_data/processed_metadata/gathered_metadata/final/PHL_metadata_matchedToSeq_2026-12-16_n839.csv"
   alignment_file: null
   query_file: null
   query_region: null
@@ -20,7 +20,8 @@ params:
   cluster_h: 0.001
   n_up: 3
   focus_region: "Mimaropa Region"
-  outgroup_pattern: "sea2"
+  outgroup_ids: ["GU358653", "JQ970480", "FJ712195", "GU647092"]
+  root_on_outgroup: true
 ---
 
 <style>
@@ -220,36 +221,34 @@ missing_tree <- meta %>%
   select(seq_name)
 
 
-# ---- root on outgroup, ladderise -----------------------------------------
+# ---- outgroup (by name) and rooting -----------------------------------------
+outgroup_ids <- unlist(params$outgroup_ids)
 
-outgroup <- grep(
-  params$outgroup_pattern,
-  tree$tip.label,
-  ignore.case = TRUE,
-  value = TRUE
-)
+# Exact tip name first; fall back to labels that start with the accession (e.g. "GU358653.1")
+outgroup <- unique(unlist(lapply(outgroup_ids, function(id) {
+  exact <- tree$tip.label[tree$tip.label == id]
+  if (length(exact)) exact else tree$tip.label[startsWith(tree$tip.label, id)]
+})))
 
-if (length(outgroup) == 0) {
-  stop(
-    "No tips match '",
-    params$outgroup_pattern,
-    "'."
-  )
-}
+not_found <- outgroup_ids[!map_lgl(outgroup_ids, ~ any(startsWith(tree$tip.label, .x)))]
+if (length(not_found)) stop("Outgroup not found in tree: ", paste(not_found, collapse = ", "))
 
-outgroup_root <- if (is.monophyletic(tree, outgroup)) {
-  outgroup
+# root() needs a monophyletic outgroup; otherwise the tree is used as supplied
+rooted_on_outgroup <- isTRUE(params$root_on_outgroup) && is.monophyletic(tree, outgroup)
+
+tree_rooted <- if (rooted_on_outgroup) {
+  tree %>% root(outgroup = outgroup, resolve.root = TRUE) %>% ladderize(right = FALSE)
 } else {
-  outgroup[1]
+  tree
 }
 
-tree_rooted <- tree %>%
-  root(
-    outgroup = outgroup_root,
-    resolve.root = TRUE
-  ) %>%
-  ladderize(right = FALSE)
-
+rooting_desc <- if (rooted_on_outgroup) {
+  sprintf("rooted on %d outgroup tip(s) (%s) and ladderised",
+          length(outgroup), paste(outgroup, collapse = ", "))
+} else {
+  sprintf("used as supplied, not re-rooted (outgroup tips: %s)",
+          paste(outgroup, collapse = ", "))
+}
 
 # ---- queries -------------------------------------------------------------
 
@@ -1023,7 +1022,7 @@ lineage_summary_tbl <- function(ct) {
     arrange(
       desc(Sequences)
     ) %>%
-    rename(
+    dplyr::rename(
       Lineage = lineage_plot
     )
 
@@ -1913,7 +1912,7 @@ cat(
 cat(
   sprintf(
     paste0(
-      "**Methods.** Tree: `%s`, rooted on %d outgroup tip(s) matching `%s` and ladderised. ",
+      "**Methods.** Tree: `%s`, %s. ",
       "Queries: %s. Queries within %s substitutions/site (single linkage) are grouped; ",
       "each group's catchment is the clade %d node(s) above the group's most recent common ancestor ",
       "(never the root), and groups whose catchments overlap are merged. ",
@@ -1922,17 +1921,11 @@ cat(
       "mixed below that, mostly other-province below 50%%) and is not a formal inference of transmission.\n\n"
     ),
 
-    basename(tree_file),
-
-    length(outgroup),
-
-    params$outgroup_pattern,
-
-    query_desc,
-
-    format(params$cluster_h),
-
-    params$n_up
+   basename(tree_file),
+rooting_desc,
+query_desc,
+format(params$cluster_h),
+params$n_up
 
   )
 )

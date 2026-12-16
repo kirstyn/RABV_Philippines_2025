@@ -9,8 +9,8 @@ library(ggtree)
 # ------------------------------------------------------------
 # 0. Settings
 # ------------------------------------------------------------
-tree_file <- "processed_data/processed_sequences/20261209_updated_alignment_wOutgroups_manual.v2.ft.tre"
-meta_file <- "processed_data/processed_metadata/gathered_metadata/final/PHL_metadata_matchedToSeq_2026-12-09_n825.csv"
+tree_file <- "processed_data/processed_sequences/20261215_updated_alignment_shortnames.ft.tre"
+meta_file <- "processed_data/processed_metadata/gathered_metadata/final/PHL_metadata_matchedToSeq_2026-12-15_n839.csv"
 
 outgroup_pattern <- "_SEA2[ab]"             # regex for the outgroup tips (as in the original script)
 out_dir          <- "analysis/Temporal_signal"
@@ -41,11 +41,19 @@ cat(length(meta_without_tip), "metadata rows not in the tree\n")
 # ------------------------------------------------------------
 # 2. Root on outgroup, then drop it
 # ------------------------------------------------------------
-outgroup_tips <- tree$tip.label[grep(outgroup_pattern, tree$tip.label)]
+
+outgroup_ids  <- c("GU358653", "JQ970480", "FJ712195", "GU647092")
+outgroup_tips <- grep(paste(outgroup_ids, collapse = "|"), tree$tip.label, value = TRUE)
 
 tree_rooted <- root(tree, outgroup = outgroup_tips, resolve.root = TRUE)
 tree_final  <- drop.tip(tree_rooted, outgroup_tips)
+#outgroup_tips <- grep("SEA2", tree$tip.label, ignore.case = TRUE, value = TRUE)
 
+
+
+
+# tree_rooted <- ape::root(tree, outgroup = outgroup_tips[1], resolve.root = TRUE)
+tree_rooted <- ape::ladderize(tree_rooted, right = FALSE)
 # Quick QC plot of the rooted tree (outgroup removed)
 p_tree <- ggtree(tree_final, size = 0.25) + theme_tree2() +
   ggtitle("Rooted tree (outgroup removed)")
@@ -164,8 +172,8 @@ write.tree(tree_rooted, out_path("rooted_tree", "newick"))
 write_csv(rtt_meta,           out_path("data", "csv"))
 write_csv(rtt_missing_dates,  out_path("missing_dates", "csv"))
 write_csv(bind_rows(all    = stats_all,
-                    island = rename(stats_island, group = Major_Island),
-                    region = rename(stats_region, group = Region_short),
+                    island = dplyr::rename(stats_island, group = Major_Island),
+                    region = dplyr::rename(stats_region, group = Region_short),
                     .id = "level"),
           out_path("regression_stats", "csv"))
 
@@ -192,7 +200,7 @@ dir.create(treetime_input_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(treetime_output_dir, recursive = TRUE, showWarnings = FALSE)
 
 # Original alignment containing the outgroups
-alignment_file <- "processed_data/processed_sequences/20261209_updated_alignment_wOutgroups_manual.v2.fasta"
+alignment_file <- "processed_data/processed_sequences/20261215_updated_alignment_shortnames.fasta"
 
 # TreeTime input filenames
 treetime_tree_file <- file.path(

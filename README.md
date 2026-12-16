@@ -18,23 +18,21 @@ Download all sequences from Asian SEA4 subclade with at least 90% genome coverag
 
 # Preparing data
 ## Filter the rabv-gdb data to remove duplicates that are already in redcap data
-Run the script scripts/R/redcap/redcap-redcap-matchncbidata.R
+Run the script scripts/R/redcap/filter_redcap_against_vgtk.R
 
 ## Add the redcap sequences to the backbone alignment from rabv-gdb
- mafft --add raw_data/redcap_sequences_and_metadata/20261207_0907_redcap_sequences.fasta processed_data/processed_sequences/20261207_filtered_ncbi_alignment_trimmed.fasta > processed_data/processed_sequences/20261207_updated_alignment.fasta
+ mafft --add raw_data/redcap_sequences_and_metadata/20261215_filtered_redcap.fasta processed_data/processed_sequences/20261215_filtered_ncbi_alignment_trimmed.fasta > processed_data/processed_sequences/20261215_updated_alignment.fasta
  
-## Add outgroups
+## Alternative: map ncbi sequences to outgroup alignment
+ mafft --keeplength --add /Users/kirstyn.brunker/GitHub/RABV_Philippines_2025/processed_data/processed_sequences/20261215_filtered_ncbi_alignment_trimmed.fasta /Users/kirstyn.brunker/GitHub/RABV_Philippines_2025/raw_data/sequences/outgroups/SEA2_outgroups_aln.fasta > processed_data/processed_sequences/20261215_filtered_ncbi_alignment_trimmed-alnToOutgps.aln.fasta 
+ 
+ 
+## Then add the redcap data
+ mafft --keeplength --add processed_data/processed_sequences/20261215_filtered_redcap.fasta processed_data/processed_sequences/20261215_filtered_ncbi_alignment_trimmed-alnToOutgps.aln.fasta > processed_data/processed_sequences/20261215_updated_alignment.fasta
+ 
+## Fix alignment names 
+Run R script: shorten_sequence_names.R
 
-## Remove all Ns from sequence alignment. Ns are causing big problems- traced back to primer scheme reference issues. This is a fix. 
-Run the R script scripts/R/remove_aln_Ns.R
-
-## Important- realign the output from prev step
- mafft processed_data/processed_sequences/20261209_updated_alignment_wOutgroups_no_Ns.fasta > processed_data/processed_sequences/20261209_updated_alignment_wOutgroups_no_Ns.aln.fasta
-
-## Still needs some manual editing
-site ~3794bp: misalignment caused by few seqs fixed
-??? deal with ? 3bp gap 11665-10667 created by one sequence R6-21-4511
-??11737
 # Preparing metadata   
 This workflow gathers and standardises metadata from multiple sources into a unified dataset.
 

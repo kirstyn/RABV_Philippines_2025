@@ -29,7 +29,7 @@ library(stringr)
 library(tidyr)
 library(ggplot2)
 
-meta_file <- "processed_data/processed_metadata/gathered_metadata/final/PHL_metadata_matchedToSeq_2026-12-11_n825.csv"
+meta_file <- "processed_data/processed_metadata/gathered_metadata/final/PHL_metadata_matchedToSeq_2026-12-16_n839.csv"
 
 treetime_exe <- "/Users/kirstyn.brunker/miniforge3/envs/rabv-phl/bin/treetime"
 

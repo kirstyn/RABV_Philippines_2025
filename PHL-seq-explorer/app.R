@@ -1,6 +1,7 @@
-# -----------------------------
-# Load required packages
-# -----------------------------
+# =============================================================================
+# Philippines RABV Sequence Explorer
+# Static choropleth maps; interactive phylogenetic spatial map and tree.
+# =============================================================================
 
 library(shiny)
 library(dplyr)
@@ -21,445 +22,1367 @@ library(treeio)
 library(ggraph)
 library(here)
 library(RColorBrewer)
-#library(ggiraph)
-# -----------------------------
-# Load data once
-# -----------------------------
-full_data <- read.csv("processed_data/metadata/PHL_metadata_matchedToSeq_2026-12-11_n825.csv",stringsAsFactors = FALSE)
-full_data$Preferred_date <- lubridate::dmy(full_data$Preferred_date)
+library(tidyr)
 
-# Load simplified shapefiles 
-phl_prov_simp <- readRDS("processed_data/gis/phl_prov_simp.rds")
-phl_region_simp <- readRDS("processed_data/gis/phl_region_simp.rds")
+# -----------------------------------------------------------------------------
+# Generic helpers
+# -----------------------------------------------------------------------------
 
-# Load all sequences
-all_seqs_fasta <- "processed_data/sequences/PHL_rabies_aligned.fasta"
+ensure_cols <- function(df, cols) {
+  for (col in setdiff(cols, names(df))) df[[col]] <- NA_character_
+  df
+}
+
+clean_empty <- function(df) {
+  df %>%
+    mutate(across(where(is.character), ~ na_if(str_trim(.x), ""))) %>%
+    mutate(across(where(is.character), ~ na_if(.x, "NA")))
+}
+
+safe_levels <- function(x) {
+  sort(unique(as.character(stats::na.omit(x))))
+}
+
+colour_df <- function(df, var) {
+  df[[var]] <- dplyr::coalesce(as.character(df[[var]]), "Unknown")
+  df
+}
+
+# -----------------------------------------------------------------------------
+# Palettes
+# -----------------------------------------------------------------------------
+
+.brewer_pool <- local({
+  
+  qual <- brewer.pal.info[
+    brewer.pal.info$category == "qual",
+  ]
+  
+  unique(unlist(Map(
+    function(p, k) brewer.pal(k, p),
+    rownames(qual),
+    qual$maxcolors
+  )))
+})
+
+make_palette <- function(levels_vec) {
+  
+  lv <- setdiff(safe_levels(levels_vec), "Unknown")
+  n  <- length(lv)
+  
+  cols <- if (n == 0) {
+    
+    character(0)
+    
+  } else if (n <= 20) {
+    
+    as.character(pals::kelly(n + 2))[-c(1, 2)]
+    
+  } else if (n <= length(.brewer_pool)) {
+    
+    .brewer_pool[seq_len(n)]
+    
+  } else {
+    
+    grDevices::colorRampPalette(
+      viridisLite::viridis(10)
+    )(n)
+    
+  }
+  
+  cols <- cols[seq_len(n)]
+  names(cols) <- lv
+  
+  c(cols, Unknown = "grey70")
+}
+
+# -----------------------------------------------------------------------------
+# Configuration
+# -----------------------------------------------------------------------------
+
+filter_fields <- c(
+  "Host"   = "Host_common",
+  "Region" = "Region_short",
+  "Island" = "Major_Island"
+)
+
+colour_fields <- c(
+  "Region"                = "Region_short",
+  "Province"              = "Province_std",
+  "Municipality"          = "Municipality_std",
+  "Host"                  = "Host_common",
+  "Island group"          = "Major_Island",
+  "Phylogenetic_clade"    = "phylogenetic_clade",
+  "Phylogenetic_lineage"  = "lineage"
+)
+
+needed_cols <- unique(c(
+  filter_fields,
+  colour_fields,
+  "seq_name",
+  "Barangay",
+  "Preferred_date",
+  "Source",
+  "Sample_ID",
+  "Region_std",
+  "Province_std",
+  "Region_short",
+  "major_minor_clade",
+  "Barangay_centroid_long",
+  "Barangay_centroid_lat"
+))
+
+# -----------------------------------------------------------------------------
+# Load data
+# -----------------------------------------------------------------------------
+
+full_data <- read.csv(
+  "processed_data/metadata/PHL_metadata_matchedToSeq_2026-12-16_n839.csv",
+  stringsAsFactors = FALSE
+) %>%
+  clean_empty() %>%
+  ensure_cols(needed_cols)
+
+full_data$Preferred_date <- suppressWarnings(
+  lubridate::dmy(full_data$Preferred_date)
+)
+
+phl_prov_simp <- readRDS(
+  "processed_data/gis/phl_prov_simp.rds"
+)
+
+phl_region_simp <- readRDS(
+  "processed_data/gis/phl_region_simp.rds"
+)
+
+all_seqs_fasta <- "processed_data/sequences/20261215_updated_alignment_shortnames.fasta"
+
 fasta_seqs <- readDNAStringSet(all_seqs_fasta)
 
-# Source your tree plotting script
 source("functions/plot-timetree-interactive.R")
 source("functions/lineage_colours.R")
 
-# Generate fixed lineage palette from the complete dataset
-lineage_cols <- get_lineage_colours(full_data$lineage)
+# -----------------------------------------------------------------------------
+# Fixed lineage palette
+# -----------------------------------------------------------------------------
 
-# canonical region order from full dataset
-region_levels <- sort(unique(full_data$Region_short))
-n <- length(region_levels)
+lineage_cols <- tryCatch(
+  
+  get_lineage_colours(
+    safe_levels(full_data$lineage)
+  ),
+  
+  error = function(e) {
+    
+    message(
+      "get_lineage_colours failed: ",
+      conditionMessage(e)
+    )
+    
+    character(0)
+  }
+)
 
-# palette for regions (Kelly)
-region_cols <- kelly(n + 2)[-c(1,2)]
-names(region_cols) <- region_levels
+# -----------------------------------------------------------------------------
+# Overview palettes
+# -----------------------------------------------------------------------------
 
-# -----------------------------
+region_levels <- safe_levels(full_data$Region_short)
+
+region_cols <- make_palette(region_levels)
+
+host_cols <- make_palette(full_data$Host_common)
+
+# -----------------------------------------------------------------------------
+# Available colour choices
+# -----------------------------------------------------------------------------
+
+colour_choices <- colour_fields[vapply(
+  colour_fields,
+  function(col) any(!is.na(full_data[[col]])),
+  logical(1)
+)]
+
+if (length(colour_choices) == 0) {
+  colour_choices <- colour_fields["Region"]
+}
+
+# -----------------------------------------------------------------------------
+# Year slider
+# -----------------------------------------------------------------------------
+
+all_years <- year(full_data$Preferred_date)
+
+all_years <- all_years[!is.na(all_years)]
+
+yr_min <- if (length(all_years)) {
+  min(all_years)
+} else {
+  2000L
+}
+
+yr_max <- if (length(all_years)) {
+  max(all_years)
+} else {
+  year(Sys.Date())
+}
+
+# =============================================================================
 # UI
-# -----------------------------
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Sidebar filters
+# -----------------------------------------------------------------------------
+
+filter_inputs <- lapply(names(filter_fields), function(lbl) {
+  
+  col <- filter_fields[[lbl]]
+  
+  vals <- safe_levels(full_data[[col]])
+  
+  has_na <- any(is.na(full_data[[col]]))
+  
+  choices <- c(
+    "All" = "All",
+    vals
+  )
+  
+  if (has_na) {
+    choices <- c(
+      choices,
+      "Unknown" = "Unknown"
+    )
+  }
+  
+  selectInput(
+    inputId = paste0("filter_", col),
+    label = paste0(lbl, ":"),
+    choices = choices,
+    selected = "All"
+  )
+})
+
+# -----------------------------------------------------------------------------
+# Main UI
+# -----------------------------------------------------------------------------
+
 ui <- fluidPage(
+  
   titlePanel("Philippines RABV Sequence Explorer"),
+  
   sidebarLayout(
+    
     sidebarPanel(
-      selectInput("host_common", "Select Host:", choices = c("All", sort(unique(full_data$Host_common))), selected = "All"),
-      selectInput("region", "Select Region:", choices = c("All", region_levels), selected = "All"),
-selectInput("Major_Island", "Select Island:", choices = c("All", sort(unique(full_data$Major_Island))), selected = "All"),
-      sliderInput("year_range", "Year Range:",
-                  min = year(min(full_data$Preferred_date, na.rm = TRUE)),
-                  max = year(max(full_data$Preferred_date, na.rm = TRUE)),
-                  value = c(year(min(full_data$Preferred_date, na.rm = TRUE)),
-                            year(max(full_data$Preferred_date, na.rm = TRUE))),
-                  sep = ""),
- #     hr(),
- #     downloadButton("download_csv", "Download Filtered Metadata"),
- #     downloadButton("download_ids", "Download Sequence IDs"),
- #     downloadButton("download_fasta", "Download Filtered FASTA")
+      
+      filter_inputs,
+      
+      sliderInput(
+        "year_range",
+        "Year Range:",
+        min = yr_min,
+        max = yr_max,
+        value = c(yr_min, yr_max),
+        sep = ""
+      )
+      
     ),
     
     mainPanel(
+      
       tabsetPanel(
-        tabPanel("Overview",
-                 wellPanel(
-                   style = "background-color: #f0f8ff;",
-                   h3("Overview of Available Sequences"),
-                   br(),
-                   h4("Total Sequences Available"), textOutput("total_seq"),
-                   br(),
-                   h4("Generated by SPEEDIER / PhD Study"), textOutput("study_seq"),
-                   br(),
-                   h4("Publicly Available Sequences"), textOutput("public_seq")
-                 ),
-                 hr(),
-                 h3("Host distribution and temporal trends"),
-                 hr(),
-                 fluidRow(
-                   column(width = 8, plotlyOutput("host_plot", height = "400px")),
-                   column(width = 4, tableOutput("host_table"))
-                 ),
-                 br(), hr(),
-                 plotlyOutput("temporal_region_plot", height = "600px")
+        
+        # =====================================================================
+        # OVERVIEW
+        # =====================================================================
+        
+        tabPanel(
+          "Overview",
+          
+          wellPanel(
+            style = "background-color: #f0f8ff;",
+            
+            h3("Overview of Available Sequences"),
+            
+            br(),
+            
+            h4("Total Sequences Available"),
+            textOutput("total_seq"),
+            
+            br(),
+            
+            h4("Generated by SPEEDIER / PhD Study"),
+            textOutput("study_seq"),
+            
+            br(),
+            
+            h4("Publicly Available Sequences"),
+            textOutput("public_seq")
+          ),
+          
+          hr(),
+          
+          h3("Host distribution and temporal trends"),
+          
+          hr(),
+          
+          fluidRow(
+            
+            column(
+              width = 8,
+              plotlyOutput("host_plot", height = "400px")
+            ),
+            
+            column(
+              width = 4,
+              tableOutput("host_table")
+            )
+            
+          ),
+          
+          br(),
+          hr(),
+          
+          plotlyOutput(
+            "temporal_region_plot",
+            height = "600px"
+          )
         ),
-        tabPanel("Geographic Coverage",
-                 h3("Geographic Distribution of Available Sequences by Administrative Divisions"),
-                 br(),
-                 plotlyOutput("region_plot", height = "400px"),
-                 br(), hr(),
-                 plotlyOutput("province_plot", height = "900px")
+        
+        # =====================================================================
+        # GEOGRAPHIC COVERAGE
+        # =====================================================================
+        
+        tabPanel(
+          "Geographic Coverage",
+          
+          h3(
+            "Geographic Distribution of Available Sequences by Administrative Divisions"
+          ),
+          
+          br(),
+          
+          plotlyOutput(
+            "region_plot",
+            height = "400px"
+          ),
+          
+          br(),
+          hr(),
+          
+          plotlyOutput(
+            "province_plot",
+            height = "1100px"
+          )
         ),
-        tabPanel("Mapped Spatial Distribution of Sequences",
-                 h4("By Region"),
-                 leafletOutput("region_map_leaflet", height = 500),
-                 br(), hr(),
-                 h4("By Province"),
-                 leafletOutput("province_map_leaflet", height = 500)
+        
+        # =====================================================================
+        # STATIC SPATIAL DISTRIBUTION MAPS
+        # =====================================================================
+        
+        tabPanel(
+          "Mapped Spatial Distribution of Sequences",
+          
+          h3(
+            "Number of RABV sequences across administrative regions and provinces in the Philippines."
+            ),
+          
+          fluidRow(
+            
+            column(
+              width = 6,
+              
+              plotOutput(
+                "region_map_static",
+                height = "700px"
+              )
+            ),
+            
+            column(
+              width = 6,
+              
+              plotOutput(
+                "province_map_static",
+                height = "700px"
+              )
+            )
+            
+          )
         ),
-        tabPanel("Phylogenetic tree",
-                 h3("Time-scaled phylogeny and spatial distribution of sequences"),
-                 p("This view integrates genomic and geographic data.\n Please note that only sequences with exact coordinates are plotted on the map- representing only a proportion of the samples in the tree."),
-                 selectInput("colour_by", "Colour tree tips by:",
-                             choices = c("Region" = "Region_short", "Province" = "Province_std", "Municipality" = "Municipality_std", "Host" = "Host_common", "Island group" = "Major_Island", "Phylogenetic_clade" = "phylogenetic_clade","Phylogenetic_lineage" = "lineage"),
-                             selected = "Region_short"),
-                 fluidRow(
-                   column(width = 6, leafletOutput("map_points_leaflet", height = "800px")),
-                   column(width = 6, plotlyOutput("timetree_plotly", height = "800px"))
-                 )
+        
+        # =====================================================================
+        # PHYLOGENETIC TREE AND INTERACTIVE SPATIAL MAP
+        # =====================================================================
+        
+        tabPanel(
+          "Phylogenetic tree",
+          
+          h3(
+            "Time-scaled phylogeny and spatial distribution of sequences"
+          ),
+          
+          p(
+            "This view integrates genomic and geographic data.
+            Please note sequence locations have been resolved to the finest possible resolution, some of these are gps points whereas others are adm level centroids. Sequences with no location data are absent on the map."
+          ),
+          
+          selectInput(
+            "colour_by",
+            "Colour tree tips by:",
+            choices = colour_choices,
+            selected = colour_choices[[1]]
+          ),
+          
+          fluidRow(
+            
+            column(
+              width = 6,
+              
+              leafletOutput(
+                "map_points_leaflet",
+                height = "800px"
+              )
+            ),
+            
+            column(
+              width = 6,
+              
+              plotlyOutput(
+                "timetree_plotly",
+                height = "800px"
+              )
+            )
+            
+          )
         )
       )
     )
   )
 )
 
-# -----------------------------
-# Define global colour palettes (robust)
-# -----------------------------
-# Function that uses Kelly for ≤22, otherwise viridis
-make_palette <- function(levels_vec) {
-  levels_vec <- unique(levels_vec)
-  n <- length(levels_vec)
-  if (n <= 22) {
-    cols <- pals::kelly(n + 2)[-c(1,2)]
-  } else {
-    cols <- viridisLite::viridis(n)
-  }
-  cols <- cols[1:n]
-  names(cols) <- levels_vec
-  cols
-}
+# =============================================================================
+# SERVER
+# =============================================================================
 
-# Global factor levels
-region_levels        <- sort(unique(full_data$Region_short))
-province_levels      <- sort(unique(full_data$Province_std))
-municipality_levels  <- sort(unique(full_data$Municipality_std))
-host_levels          <- sort(unique(full_data$Host_common))
-island_levels        <- sort(unique(full_data$Major_Island))
-clade_levels         <- sort(unique(full_data$major_minor_clade))
-
-# Assign palettes (named vectors)
-region_cols        <- make_palette(region_levels)
-province_cols      <- make_palette(province_levels)
-municipality_cols  <- make_palette(municipality_levels)
-host_cols          <- make_palette(host_levels)
-island_cols        <- make_palette(island_levels)
-clade_cols         <- make_palette(clade_levels)
-
-# -----------------------------
-# Server
-# -----------------------------
 server <- function(input, output, session) {
   
-  # -----------------------------
-  # Reactive filtered data
-  # -----------------------------
+  no_data_msg <- "No sequences match the current filters."
+  
+  # ===========================================================================
+  # FILTERED DATA
+  # ===========================================================================
+  
   filtered_data <- reactive({
+    
     df <- full_data
-    if (input$host_common != "All") df <- df %>% filter(Host_common == input$host_common)
-    if (input$region != "All") df <- df %>% filter(Region_short == input$region)
-    if (input$Major_Island != "All") df <- df %>% filter(Major_Island == input$Major_Island)
-    df <- df %>%
-      filter(year(Preferred_date) >= input$year_range[1],
-             year(Preferred_date) <= input$year_range[2])
+    
+    for (col in filter_fields) {
+      
+      val <- input[[paste0("filter_", col)]]
+      
+      if (!is.null(val) && !identical(val, "All")) {
+        
+        df <- if (identical(val, "Unknown")) {
+          
+          df[is.na(df[[col]]), , drop = FALSE]
+          
+        } else {
+          
+          df[
+            !is.na(df[[col]]) & df[[col]] == val,
+            ,
+            drop = FALSE
+          ]
+          
+        }
+      }
+    }
+    
+    # Keep rows without dates
+    if (!is.null(input$year_range)) {
+      
+      yr <- year(df$Preferred_date)
+      
+      keep <- is.na(yr) |
+        (
+          yr >= input$year_range[1] &
+            yr <= input$year_range[2]
+        )
+      
+      df <- df[keep, , drop = FALSE]
+    }
+    
     df
   })
   
-  # -----------------------------
-  # Palette generation (distinctive)
-  # -----------------------------
-  # optional if you want randomcoloR fallback
-  # library(randomcoloR)
+  # ===========================================================================
+  # SHARED PALETTE FOR PHYLOGENETIC TREE AND INTERACTIVE POINTS MAP
+  # ===========================================================================
   
-  make_distinctive_palette <- function(levels_vec) {
-    levels_vec <- unique(levels_vec)
-    n <- length(levels_vec)
-    
-    if (n <= 22) {
-      # Use Kelly palette for small number of levels
-      cols <- pals::kelly(n + 2)[-c(1,2)]
-    } else if (n <= 74) {
-      # Combine qualitative RColorBrewer palettes
-      qual_info <- brewer.pal.info[brewer.pal.info$category == "qual", ]
-      col_vec <- unlist(
-        mapply(function(ncol, pname) brewer.pal(ncol, pname),
-               qual_info$maxcolors, rownames(qual_info))
-      )
-      # Sample without replacement to match number of levels
-      if (length(col_vec) < n) {
-        # fallback: extend with viridis if too few
-        col_vec <- c(col_vec, viridisLite::viridis(n - length(col_vec)))
-      }
-      cols <- sample(col_vec, n)
-    } else {
-      # For very many categories, use viridis or colourRampPalette
-      cols <- grDevices::colorRampPalette(viridisLite::viridis(10))(n)
-      # Optionally, if randomcoloR is installed:
-      # cols <- randomcoloR::distinctColorPalette(n)
-    }
-    
-    names(cols) <- levels_vec
-    cols
-  }
-  
-  # -----------------------------
-  # Shared palette reactive for app
-  # -----------------------------
   palette_info <- reactive({
     
-    colour_var <- input$colour_by
+    var <- input$colour_by
     
-    # Get all possible values from the complete dataset
-    domain_vals <- sort(unique(
-      na.omit(full_data[[colour_var]])
-    ))
+    req(
+      var,
+      var %in% names(full_data)
+    )
     
-    # Use fixed lineage palette
-    if (colour_var == "lineage") {
+    domain <- safe_levels(full_data[[var]])
+    
+    cols <- make_palette(domain)
+    
+    # Preserve fixed lineage colours
+    if (var == "lineage") {
       
-      pal_cols <- lineage_cols[domain_vals]
+      known <- intersect(
+        domain,
+        names(lineage_cols)
+      )
       
-    } else {
-      
-      # Use distinctive palettes for other variables
-      pal_cols <- make_distinctive_palette(domain_vals)
-      
+      cols[known] <- lineage_cols[known]
     }
     
     list(
-      colours = pal_cols,
-      domain = domain_vals,
-      var = colour_var
+      colours = cols,
+      domain = names(cols),
+      var = var
     )
   })
-  # ---- Overview Tab ----
-  output$total_seq <- renderText({ nrow(full_data) })
-  output$study_seq <- renderText({
-    sum(grepl("speedier|phd|workshop", full_data$Source, ignore.case = TRUE), na.rm = TRUE)
+  
+  # ===========================================================================
+  # OVERVIEW
+  # ===========================================================================
+  
+  # ---------------------------------------------------------------------------
+  # Total sequences
+  # ---------------------------------------------------------------------------
+  
+  output$total_seq <- renderText({
+    
+    nrow(full_data)
+    
   })
+  
+  # ---------------------------------------------------------------------------
+  # Study sequences
+  # ---------------------------------------------------------------------------
+  
+  output$study_seq <- renderText({
+    
+    sum(
+      grepl(
+        "speedier|phd|workshop",
+        full_data$Source,
+        ignore.case = TRUE
+      ),
+      na.rm = TRUE
+    )
+    
+  })
+  
+  # ---------------------------------------------------------------------------
+  # Public sequences
+  # ---------------------------------------------------------------------------
   
   output$public_seq <- renderText({
-    sum(!grepl("speedier|phd|workshop", full_data$Source, ignore.case = TRUE), na.rm = TRUE)
+    
+    sum(
+      !grepl(
+        "speedier|phd|workshop",
+        full_data$Source,
+        ignore.case = TRUE
+      ),
+      na.rm = TRUE
+    )
+    
   })
   
-  # Host summary
+  # ---------------------------------------------------------------------------
+  # Host table
+  # ---------------------------------------------------------------------------
+  
   output$host_table <- renderTable({
-    filtered_data() %>%
+    
+    df <- filtered_data()
+    
+    validate(
+      need(nrow(df) > 0, no_data_msg)
+    )
+    
+    colour_df(df, "Host_common") %>%
       tabyl(Host_common) %>%
       adorn_pct_formatting(digits = 1) %>%
       mutate(n = as.integer(n))
+    
   })
+  
+  # ---------------------------------------------------------------------------
+  # Host plot
+  # ---------------------------------------------------------------------------
   
   output$host_plot <- renderPlotly({
+    
     df <- filtered_data()
-    p <- ggplot(df, aes(x = Host_common, fill = Host_common)) +
+    
+    validate(
+      need(nrow(df) > 0, no_data_msg)
+    )
+    
+    df <- colour_df(
+      df,
+      "Host_common"
+    )
+    
+    p <- ggplot(
+      df,
+      aes(
+        x = Host_common,
+        fill = Host_common
+      )
+    ) +
+      
       geom_bar() +
+      
+      scale_fill_manual(
+        values = host_cols,
+        na.value = "grey70"
+      ) +
+      
       theme_minimal() +
-      labs(title = "Sequences by Host", x = "Host", y = "Count") +
-      scale_fill_brewer(palette = "Set2") +
-      theme(legend.position = "none")
+      
+      labs(
+        title = "Sequences by Host",
+        x = "Host",
+        y = "Count"
+      ) +
+      
+      theme(
+        legend.position = "none"
+      )
+    
     ggplotly(p)
+    
   })
   
-  # Temporal plots
+  # ---------------------------------------------------------------------------
+  # Temporal trends
+  # ---------------------------------------------------------------------------
+  
   output$temporal_region_plot <- renderPlotly({
+    
     df <- filtered_data() %>%
-      filter(!is.na(Preferred_date) & !is.na(Region_short)) %>%
-      mutate(Year = year(Preferred_date)) %>%
-      group_by(Year, Region_short) %>%
-      summarise(n = n(), .groups = "drop") %>%
+      
+      filter(
+        !is.na(Preferred_date),
+        !is.na(Region_short)
+      ) %>%
+      
+      mutate(
+        Year = year(Preferred_date)
+      ) %>%
+      
+      group_by(
+        Year,
+        Region_short
+      ) %>%
+      
+      summarise(
+        n = n(),
+        .groups = "drop"
+      ) %>%
+      
       arrange(Year)
-    req(nrow(df) > 0)
-    df$Region_short <- factor(df$Region_short, levels = region_levels)
-    p <- ggplot(df, aes(x = factor(Year), y = n, fill = Region_short)) +
+    
+    validate(
+      need(
+        nrow(df) > 0,
+        "No dated sequences with a region for the current filters."
+      )
+    )
+    
+    df$Region_short <- factor(
+      df$Region_short,
+      levels = region_levels
+    )
+    
+    p <- ggplot(
+      df,
+      aes(
+        x = factor(Year),
+        y = n,
+        fill = Region_short
+      )
+    ) +
+      
       geom_col() +
-      scale_fill_manual(values = region_cols) +
+      
+      scale_fill_manual(
+        values = region_cols,
+        na.value = "grey70"
+      ) +
+      
       theme_minimal() +
-      labs(title = "Sequences per Year by Region", x = "Year", y = "Count", fill = "Region") +
-      theme(axis.text.x = element_text(angle = 45, hjust = 1))
-    ggplotly(p) %>% layout(legend = list(orientation = "v", x = 1.05))
+      
+      labs(
+        title = "Sequences per Year by Region",
+        x = "Year",
+        y = "Count",
+        fill = "Region"
+      ) +
+      
+      theme(
+        axis.text.x = element_text(
+          angle = 45,
+          hjust = 1
+        )
+      )
+    
+    ggplotly(p) %>%
+      
+      layout(
+        legend = list(
+          orientation = "v",
+          x = 1.05
+        )
+      )
+    
   })
   
-  # Region & Province barplots
+  # ===========================================================================
+  # GEOGRAPHIC COVERAGE
+  # ===========================================================================
+  
+  # ---------------------------------------------------------------------------
+  # Region bar plot
+  # ---------------------------------------------------------------------------
+  
   output$region_plot <- renderPlotly({
+    
     df_region <- filtered_data() %>%
-      filter(!is.na(Region_short)) %>%
-      group_by(Region_short) %>%
-      summarise(n = n(), .groups = "drop") %>%
+      
+      filter(
+        !is.na(Region_short)
+      ) %>%
+      
+      group_by(
+        Region_short
+      ) %>%
+      
+      summarise(
+        n = n(),
+        .groups = "drop"
+      ) %>%
+      
       arrange(n)
-    req(nrow(df_region) > 0)
-    df_region$Region_short <- factor(df_region$Region_short, levels = df_region$Region_short)
-    p <- ggplot(df_region, aes(x = Region_short, y = n, fill = Region_short)) +
+    
+    validate(
+      need(
+        nrow(df_region) > 0,
+        "No region information for the current filters."
+      )
+    )
+    
+    df_region$Region_short <- factor(
+      df_region$Region_short,
+      levels = df_region$Region_short
+    )
+    
+    p <- ggplot(
+      df_region,
+      aes(
+        x = Region_short,
+        y = n,
+        fill = Region_short
+      )
+    ) +
+      
       geom_col() +
-      scale_fill_manual(values = region_cols) +
+      
+      scale_fill_manual(
+        values = region_cols,
+        na.value = "grey70"
+      ) +
+      
       coord_flip() +
+      
       theme_minimal(base_size = 14) +
-      labs(title = "By Region", x = "Region", y = "Number of sequences", fill = "Region") +
-      theme(legend.position = "none")
+      
+      labs(
+        title = "By Region",
+        x = "Region",
+        y = "Number of sequences",
+        fill = "Region"
+      ) +
+      
+      theme(
+        legend.position = "none"
+      )
+    
     ggplotly(p)
+    
   })
+  
+  # ---------------------------------------------------------------------------
+  # Province bar plot
+  # ---------------------------------------------------------------------------
   
   output$province_plot <- renderPlotly({
+    
     df_stacked <- filtered_data() %>%
-      filter(!is.na(Province_std) & !is.na(Region_short)) %>%
-      group_by(Province_std, Region_short) %>%
-      summarise(n = n(), .groups = "drop")
-    req(nrow(df_stacked) > 0)
-    province_totals <- df_stacked %>%
-      group_by(Province_std) %>%
-      summarise(total = sum(n), .groups = "drop") %>%
-      arrange(total)
-    df_stacked$Province_std <- factor(df_stacked$Province_std, levels = province_totals$Province_std)
-    df_stacked$Region_short <- factor(df_stacked$Region_short, levels = region_levels)
-    p <- ggplot(df_stacked, aes(x = Province_std, y = n, fill = Region_short)) +
-      geom_col() +
-      scale_fill_manual(values = region_cols) +
-      coord_flip() +
-      theme_minimal(base_size = 14) +
-      theme(legend.position = "top") +
-      labs(title = "By Province (coloured by Region)", x = "Province", y = "Number of sequences", fill = "Region")
-    ggplotly(p)
-  })
-  # Chloropleth maps for seq counts per adm level
-  
-  output$region_map_leaflet <- renderLeaflet({
-    df_counts <- filtered_data() %>%
-      group_by(Region_std) %>%
-      summarise(n = n(), .groups = "drop")
-    
-    # Join counts to simplified shapefile
-    region_map <- phl_region_simp %>%
-      left_join(df_counts, by = c("ADM1_EN" = "Region_std")) %>%
-      mutate(n = ifelse(is.na(n), 0, n))
-    
-    pal <- colorNumeric("YlOrRd", domain = region_map$n)
-    
-    leaflet(region_map) %>%
-      addTiles() %>%
-      addPolygons(
-        fillColor = ~pal(n),
-        weight = 1,
-        color = "white",
-        fillOpacity = 0.7,
-        label = ~paste0(ADM1_EN, ": ", n, " sequences")
+      
+      filter(
+        !is.na(Province_std),
+        !is.na(Region_short)
       ) %>%
-      addLegend("bottomright", pal = pal, values = region_map$n, title = "Number of sequences")
-  })
-  output$province_map_leaflet <- renderLeaflet({
-    df_counts <- filtered_data() %>%
-      group_by(Province_std) %>%
-      summarise(n = n(), .groups = "drop")
-    
-    # Join counts to simplified shapefile
-    prov_map <- phl_prov_simp %>%
-      left_join(df_counts, by = c("ADM2_EN" = "Province_std")) %>%
-      mutate(n = ifelse(is.na(n), 0, n))
-    
-    pal <- colorNumeric("YlOrRd", domain = prov_map$n)
-    
-    leaflet(prov_map) %>%
-      addTiles() %>%
-      addPolygons(
-        fillColor = ~pal(n),
-        weight = 0.5,
-        color = "white",
-        fillOpacity = 0.7,
-        label = ~paste0(ADM2_EN, ": ", n, " sequences")
+      
+      group_by(
+        Province_std,
+        Region_short
       ) %>%
-      addLegend("bottomright", pal = pal, values = prov_map$n, title = "Number of sequences")
-  })
-  # -----------------------------
-  # Phylogenies
-  # -----------------------------
-  output$timetree_plotly <- renderPlotly({
-    req(input$colour_by)
-    pal <- palette_info()                     # <- use palette_info() here (not palette_shared)
-    # defensive: if palette empty, fall back to region_cols
-    if (length(pal$colours) == 0) {
-      pal$colours <- region_cols
-      pal$var <- "Region_short"
-    }
-    plot_timetree_interactive(
-      metadata = filtered_data(),
-      region_palette = pal$colours,
-      tree_path = NULL,
-      n_tip_sample = NULL,
-      colour_by = pal$var
+      
+      summarise(
+        n = n(),
+        .groups = "drop"
+      )
+    
+    validate(
+      need(
+        nrow(df_stacked) > 0,
+        "No province information for the current filters."
+      )
     )
+    
+    province_totals <- df_stacked %>%
+      
+      group_by(
+        Province_std
+      ) %>%
+      
+      summarise(
+        total = sum(n),
+        .groups = "drop"
+      ) %>%
+      
+      arrange(total)
+    
+    df_stacked$Province_std <- factor(
+      df_stacked$Province_std,
+      levels = province_totals$Province_std
+    )
+    
+    df_stacked$Region_short <- factor(
+      df_stacked$Region_short,
+      levels = region_levels
+    )
+    
+    p <- ggplot(
+      df_stacked,
+      aes(
+        x = Province_std,
+        y = n,
+        fill = Region_short
+      )
+    ) +
+      
+      geom_col() +
+      
+      scale_fill_manual(
+        values = region_cols,
+        na.value = "grey70"
+      ) +
+      
+      coord_flip() +
+      
+      theme_minimal(base_size = 14) +
+      
+      labs(
+        title = "By Province (coloured by Region)",
+        x = "Province",
+        y = "Number of sequences",
+        fill = "Region"
+      ) +
+      
+      theme(
+        legend.position = "none",
+        plot.title = element_text(
+          size = 15,
+          face = "bold",
+          margin = margin(b = 15)
+        ),
+        plot.margin = margin(
+          t = 15,
+          r = 20,
+          b = 15,
+          l = 15
+        )
+      )
+    
+    ggplotly(
+      p,
+      tooltip = c("x", "y", "fill")
+    ) %>%
+      
+      layout(
+        
+        # Put legend below the plot
+        showlegend = TRUE,
+        
+        legend = list(
+          orientation = "h",
+          x = 0.5,
+          xanchor = "center",
+          y = -0.12,
+          yanchor = "top",
+          title = list(
+            text = "Region"
+          ),
+          font = list(
+            size = 11
+          )
+        ),
+        
+        # Add breathing room
+        margin = list(
+          t = 70,
+          b = 100,
+          l = 100,
+          r = 30
+        ),
+        
+        # Improve axis labels
+        xaxis = list(
+          title = "Number of sequences"
+        ),
+        
+        yaxis = list(
+          title = "Province",
+          automargin = TRUE
+        )
+        
+      )
+    
   })
   
-  # -----------------------------
-  # Leaflet points map (matching tree palette)
-  # -----------------------------
+  # ===========================================================================
+  # STATIC CHOROPLETH MAPS
+  # ===========================================================================
+  
+  # ---------------------------------------------------------------------------
+  # Calculate region and province counts together
+  # ---------------------------------------------------------------------------
+  
+  map_counts <- reactive({
+    
+    df <- filtered_data()
+    
+    list(
+      
+      region = df %>%
+        filter(
+          !is.na(Region_std)
+        ) %>%
+        count(
+          Region_std,
+          name = "n"
+        ),
+      
+      province = df %>%
+        filter(
+          !is.na(Province_std)
+        ) %>%
+        count(
+          Province_std,
+          name = "n"
+        )
+      
+    )
+    
+  })
+  
+  # ---------------------------------------------------------------------------
+  # Generic static choropleth helper
+  # ---------------------------------------------------------------------------
+  
+  count_map_static <- function(
+    shape,
+    shape_col,
+    counts,
+    title
+  ) {
+    
+    m <- shape %>%
+      
+      left_join(
+        counts,
+        by = setNames(
+          if (shape_col == "ADM1_EN") {
+            "Region_std"
+          } else {
+            "Province_std"
+          },
+          shape_col
+        )
+      ) %>%
+      
+      mutate(
+        n = tidyr::replace_na(n, 0L)
+      )
+    
+    ggplot(m) +
+      
+      geom_sf(
+        aes(fill = n),
+        colour = "white",
+        linewidth = 0.15
+      ) +
+      
+      scale_fill_distiller(
+        palette = "YlOrRd",
+        direction = 1,
+        trans = "sqrt",
+        name = "Sequences",
+        labels = scales::comma
+      ) +
+      
+      theme_void() +
+      
+      labs(
+        title = title
+      ) +
+      
+      theme(
+        
+        plot.title = element_text(
+          size = 15,
+          face = "bold",
+          hjust = 0.5
+        ),
+        
+        legend.position = "right",
+        
+        legend.title = element_text(
+          size = 10
+        ),
+        
+        legend.text = element_text(
+          size = 9
+        ),
+        
+        plot.margin = margin(
+          5,
+          5,
+          5,
+          5
+        )
+        
+      )
+  }
+  
+  # ---------------------------------------------------------------------------
+  # Region choropleth
+  # ---------------------------------------------------------------------------
+  
+  output$region_map_static <- renderPlot({
+    
+    counts <- map_counts()
+    
+    count_map_static(
+      shape = phl_region_simp,
+      shape_col = "ADM1_EN",
+      counts = counts$region,
+      title = "By region"
+    )
+    
+  }, res = 100) %>%
+    
+    bindCache(
+      filtered_data()
+    )
+  
+  # ---------------------------------------------------------------------------
+  # Province choropleth
+  # ---------------------------------------------------------------------------
+  
+  output$province_map_static <- renderPlot({
+    
+    counts <- map_counts()
+    
+    count_map_static(
+      shape = phl_prov_simp,
+      shape_col = "ADM2_EN",
+      counts = counts$province,
+      title = "By province"
+    )
+    
+  }, res = 100) %>%
+    
+    bindCache(
+      filtered_data()
+    )
+  
+  # ===========================================================================
+  # PHYLOGENETIC TREE
+  # ===========================================================================
+  
+  output$timetree_plotly <- renderPlotly({
+    
+    pal <- palette_info()
+    
+    df <- filtered_data()
+    
+    validate(
+      need(
+        nrow(df) > 0,
+        no_data_msg
+      )
+    )
+    
+    df <- colour_df(
+      df,
+      pal$var
+    )
+    
+    err <- NULL
+    
+    p <- tryCatch(
+      
+      plot_timetree_interactive(
+        metadata = df,
+        region_palette = pal$colours,
+        tree_path = NULL,
+        n_tip_sample = NULL,
+        colour_by = pal$var
+      ),
+      
+      error = function(e) {
+        
+        err <<- conditionMessage(e)
+        
+        message(
+          "plot_timetree_interactive failed: ",
+          err
+        )
+        
+        NULL
+      }
+    )
+    
+    validate(
+      need(
+        !is.null(p),
+        paste(
+          "The tree can't be drawn:",
+          err
+        )
+      )
+    )
+    
+    p
+    
+  })
+  
+  # ===========================================================================
+  # INTERACTIVE LEAFLET MAP FOR PHYLOGENETIC TREE
+  # ===========================================================================
+  
+  # ---------------------------------------------------------------------------
+  # Base map
+  # ---------------------------------------------------------------------------
+  
   output$map_points_leaflet <- renderLeaflet({
-    pal <- palette_info()
-    df_pts <- filtered_data() %>% filter(!is.na(Barangay_centroid_long) & !is.na(Barangay_centroid_lat))
-    pal_fun <- colorFactor(palette = pal$colours, domain = pal$domain, na.color = "grey70")
-    leaflet(df_pts) %>%
+    
+    leaflet() %>%
+      
       addTiles() %>%
-      addCircleMarkers(
-        lng = ~Barangay_centroid_long, lat = ~Barangay_centroid_lat,
-        color = ~pal_fun(get(pal$var)),
-        fillOpacity = 0.8, radius = 4,
-        label = ~paste0(Sample_ID, " (", get(pal$var), ")")
-      ) #%>%
-    #addLegend("bottomright", pal = pal_fun, values = df_pts[[pal$var]], title = pal$var)
+      
+      setView(
+        lng = 122,
+        lat = 12,
+        zoom = 5
+      )
+    
   })
   
-  # Reactive update of points
-  observe({
+  # ---------------------------------------------------------------------------
+  # Prepare spatial data
+  # ---------------------------------------------------------------------------
+  
+  map_points_data <- reactive({
+    
     pal <- palette_info()
-    pts <- filtered_data() %>% filter(!is.na(Barangay_centroid_long) & !is.na(Barangay_centroid_lat))
-    if (nrow(pts) == 0) pts <- full_data %>% filter(!is.na(Barangay_centroid_long) & !is.na(Barangay_centroid_lat))
-    pal_fun <- colorFactor(palette = pal$colours, domain = pal$domain, na.color = "grey70")
-    leafletProxy("map_points_leaflet", data = pts) %>%
-      clearMarkers() %>%
-      clearControls() %>%
-      addCircleMarkers(
-        lng = ~Barangay_centroid_long, lat = ~Barangay_centroid_lat,
-        color = ~pal_fun(get(pal$var)),
-        radius = 3, fillOpacity = 0.7,
-        label = ~paste0(Sample_ID, " (", Host_type, ")")
-      ) #%>%
-    #  addLegend("bottomright", pal = pal_fun, values = pts[[pal$var]], title = pal$var)
+    
+    pts <- colour_df(
+      filtered_data(),
+      pal$var
+    ) %>%
+      
+      mutate(
+        
+        lng = suppressWarnings(
+          as.numeric(Barangay_centroid_long)
+        ),
+        
+        lat = suppressWarnings(
+          as.numeric(Barangay_centroid_lat)
+        ),
+        
+        .val = as.character(.data[[pal$var]])
+        
+      ) %>%
+      
+      filter(
+        !is.na(lng),
+        !is.na(lat)
+      )
+    
+    pts
+    
   })
   
-  # -----------------------------
-  # Downloads
-  # -----------------------------
+  # ---------------------------------------------------------------------------
+  # Update markers whenever filters or colour selection change
+  # ---------------------------------------------------------------------------
+  
+  observe({
+    
+    pal <- palette_info()
+    
+    pts <- map_points_data()
+    
+    req(input$colour_by)
+    
+    # Wait until Leaflet has initialised
+    req(input$map_points_leaflet_bounds)
+    
+    proxy <- leafletProxy(
+      "map_points_leaflet",
+      session = session
+    ) %>%
+      
+      clearMarkers()
+    
+    if (nrow(pts) > 0) {
+      
+      pal_fun <- colorFactor(
+        palette = unname(pal$colours),
+        domain = pal$domain,
+        na.color = "grey70"
+      )
+      
+      proxy %>%
+        
+        addCircleMarkers(
+          
+          data = pts,
+          
+          lng = ~lng,
+          lat = ~lat,
+          
+          color = ~pal_fun(.val),
+          fillColor = ~pal_fun(.val),
+          
+          radius = 4,
+          
+          stroke = TRUE,
+          weight = 1,
+          
+          fillOpacity = 0.8,
+          
+          label = ~paste0(
+            seq_name,
+            " (",
+            lineage,
+            ")"
+          )
+          
+        )
+    }
+    
+  })
+  
+  # ===========================================================================
+  # DOWNLOADS
+  # ===========================================================================
+  
   output$download_csv <- downloadHandler(
-    filename = function() paste0("filtered_metadata_", Sys.Date(), ".csv"),
-    content = function(file) write.csv(filtered_data(), file, row.names = FALSE)
+    
+    filename = function() {
+      
+      paste0(
+        "filtered_metadata_",
+        Sys.Date(),
+        ".csv"
+      )
+      
+    },
+    
+    content = function(file) {
+      
+      write.csv(
+        filtered_data(),
+        file,
+        row.names = FALSE
+      )
+      
+    }
   )
   
   output$download_ids <- downloadHandler(
-    filename = function() paste0("sequence_ids_", Sys.Date(), ".txt"),
-    content = function(file) writeLines(filtered_data()$Sample_ID, con = file)
+    
+    filename = function() {
+      
+      paste0(
+        "sequence_ids_",
+        Sys.Date(),
+        ".txt"
+      )
+      
+    },
+    
+    content = function(file) {
+      
+      writeLines(
+        na.omit(filtered_data()$Sample_ID),
+        con = file
+      )
+      
+    }
   )
   
   output$download_fasta <- downloadHandler(
-    filename = function() paste0("filtered_sequences_", Sys.Date(), ".fasta"),
+    
+    filename = function() {
+      
+      paste0(
+        "filtered_sequences_",
+        Sys.Date(),
+        ".fasta"
+      )
+      
+    },
+    
     content = function(file) {
-      selected_seqs <- fasta_seqs[names(fasta_seqs) %in% filtered_data()$Sample_ID]
-      writeXStringSet(selected_seqs, filepath = file)
+      
+      selected_seqs <- fasta_seqs[
+        names(fasta_seqs) %in% filtered_data()$Sample_ID
+      ]
+      
+      writeXStringSet(
+        selected_seqs,
+        filepath = file
+      )
+      
     }
   )
   
 }
-# -----------------------------
-# Run App
-# -----------------------------
-shinyApp(ui = ui, server = server)
+
+# =============================================================================
+# RUN APP
+# =============================================================================
+
+shinyApp(
+  ui = ui,
+  server = server
+)
